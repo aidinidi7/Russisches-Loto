@@ -1,6 +1,6 @@
 # Familien-Loto: Bauplan
 
-Stand: 25.12.2026. Status: freigegeben. Offen ist nur die Hintergrundfarbe von Matrjoschka.
+Stand: 25.12.2026. Status: freigegeben, alle Fragen entschieden.
 
 ## Worum es geht
 
@@ -85,15 +85,18 @@ Wie Imposter: JavaScript-Module ohne Framework und ohne Build-Schritt, GitHub Pa
 ```
 rooms/{code}
   hostUid, updatedAt, version
-  settings: { mode, stake, fullStake, draw, currency }
-  players/{uid}: { name, joinedAt, online, cards }
-  game: { phase, round, callerUid, autoCover, stake, mode, pot, balances, hands, tops, settledAt, result }
-  log
-drawn/{code}/{round}/{zahl}: Position in der Reihenfolge
-marks/{code}/{round}/{uid}/{zahl}: true
+  settings: { mode, stake, fullStake, draw, currency, cards, nextCaller? }
+  players/{uid}: { name, joinedAt, online }
+  cards/{uid}: Kartenzahl, falls anders als settings.cards
+  game: { phase, round, mode, stake, callerUid, autoCover, pot, balances, names, hands, tops, settledAt, result }
+  log/{schluessel}: { type, round, uids, each, pot }
+drawn/{code}/r{round}/n{zahl}: Position in der Reihenfolge
+marks/{code}/r{round}/{uid}/n{zahl}: true
 ```
 
 - Phasen: `lobby`, `playing`, `over`, `done`.
+- `names` hält die Namen für die Kasse fest, auch wenn jemand den Raum verlässt.
+- Runden und Zahlen haben einen Buchstaben davor, weil Firebase Objekte mit reinen Zahlen als Schlüssel in Listen verwandelt.
 - Nur der Host schreibt `rooms` (jeder nur seinen eigenen Spielereintrag), nur wer ruft schreibt `drawn`, jeder nur seine eigenen `marks`. Die Regeln lassen nur gerufene Zahlen als Markierung zu.
 - Beträge sind ganze Zahlen (Cent oder Taler). Summe aller Stände plus Topf ist immer null. Diese Prüfung läuft bei jeder Auswertung mit.
 - Ein Raum gilt 24 Stunden nach der letzten Aktivität als frei.
@@ -118,7 +121,7 @@ marks/{code}/{round}/{uid}/{zahl}: true
 
 Das Spiel bekommt **von Anfang an ein russisches Aussehen**. Der Nutzer hat aus sechs Entwürfen gewählt:
 
-- **Matrjoschka** ist der Standard: Die gerufene Zahl steht auf der Schürze der Puppe, abgedeckt wird mit kleinen Püppchen. Der erste Hintergrund war zu grell gelb. Zur Wahl stehen Mint, Rosé und Pflaume (dunkel). Bis der Nutzer entscheidet, gilt Mint.
+- **Matrjoschka** ist der Standard: Die gerufene Zahl steht auf der Schürze der Puppe, abgedeckt wird mit kleinen Püppchen. Der Hintergrund ist Mint (das erste, grelle Gelb gefiel nicht).
 - **Gschel** bleibt als zweites Design: blau-weißes Porzellan mit Pinselblumen. Jeder stellt das Design auf seinem Handy selbst um.
 
 Vorlage für beide ist `vorschau/index.html`. Alle Farben, Schriften, Rahmen und Zierbilder stehen nur in `theme.css`, der Name des Spiels an einer einzigen Stelle. So lässt sich das Aussehen später ohne Umbau tauschen.

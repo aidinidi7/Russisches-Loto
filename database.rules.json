@@ -1,0 +1,97 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && $code.matches(/^[0-9]{4}$/)",
+        ".write": "auth != null && $code.matches(/^[0-9]{4}$/) && (!data.exists() || data.child('hostUid').val() === auth.uid || data.child('updatedAt').val() < now - 86400000) && (!newData.exists() || newData.child('hostUid').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['hostUid', 'updatedAt', 'version', 'settings', 'game'])",
+        "hostUid": { ".validate": "newData.isString()" },
+        "updatedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+        "version": { ".validate": "newData.isNumber()" },
+        "settings": {
+          ".validate": "newData.hasChildren(['mode', 'stake', 'fullStake', 'draw', 'currency', 'cards'])",
+          "mode": { ".validate": "newData.isString() && newData.val().matches(/^(rows|full)$/)" },
+          "stake": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000" },
+          "fullStake": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000" },
+          "draw": { ".validate": "newData.isString() && newData.val().matches(/^(app|stones)$/)" },
+          "currency": { ".validate": "newData.isString() && newData.val().matches(/^(euro|play)$/) && (newData.val() === data.val() || newData.parent().parent().child('game/round').val() === 0)" },
+          "cards": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 6" },
+          "nextCaller": { ".validate": "newData.isString() && newData.val().length <= 128" },
+          "$other": { ".validate": false }
+        },
+        "players": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().parent().child('hostUid').exists()",
+            ".validate": "newData.hasChildren(['name', 'joinedAt', 'online'])",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" },
+            "joinedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "online": { ".validate": "newData.isBoolean() && newData.parent().hasChildren(['name', 'joinedAt'])" },
+            "$other": { ".validate": false }
+          }
+        },
+        "cards": { "$uid": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 6" } },
+        "game": {
+          ".validate": "newData.hasChildren(['phase', 'round']) && (newData.child('phase').val() === 'lobby' || newData.hasChildren(['mode', 'stake', 'callerUid', 'pot', 'balances', 'names', 'hands']))",
+          "phase": { ".validate": "newData.isString() && newData.val().matches(/^(lobby|playing|over|done)$/)" },
+          "round": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 9999" },
+          "mode": { ".validate": "newData.isString() && newData.val().matches(/^(rows|full)$/)" },
+          "stake": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000" },
+          "callerUid": { ".validate": "newData.isString() && newData.parent().child('hands').hasChild(newData.val())" },
+          "autoCover": { "$uid": { ".validate": "newData.val() === true" } },
+          "pot": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 100000000" },
+          "balances": { "$uid": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= -100000000 && newData.val() <= 100000000" } },
+          "names": { "$uid": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" } },
+          "hands": { "$uid": { ".validate": "newData.isString() && newData.val().matches(/^[0-9.]{1,17}$/)" } },
+          "tops": { ".validate": "newData.isString() && newData.val().matches(/^[0-9.]{1,80}$/)" },
+          "settledAt": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 90" },
+          "result": {
+            ".validate": "newData.hasChildren(['type', 'winners', 'each'])",
+            "type": { ".validate": "newData.isString() && newData.val().matches(/^(middle|bottom|full)$/)" },
+            "winners": { "$uid": { ".validate": "newData.val() === true" } },
+            "each": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 100000000" },
+            "$other": { ".validate": false }
+          },
+          "$other": { ".validate": false }
+        },
+        "log": {
+          "$entry": {
+            ".validate": "newData.hasChildren(['type', 'round'])",
+            "type": { ".validate": "newData.isString() && newData.val().matches(/^(start|top|middle|bottom|full)$/)" },
+            "round": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9999" },
+            "uids": { "$uid": { ".validate": "newData.val() === true" } },
+            "each": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 100000000" },
+            "pot": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 100000000" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    },
+    "drawn": {
+      "$code": {
+        ".write": "auth != null && !newData.exists() && (newData.parent().parent().child('rooms/' + $code + '/hostUid').val() === auth.uid || root.child('rooms/' + $code + '/hostUid').val() === auth.uid)",
+        "$round": {
+          ".read": "auth != null",
+          "$number": {
+            ".write": "auth != null && root.child('rooms/' + $code + '/game/phase').val() === 'playing' && 'r' + root.child('rooms/' + $code + '/game/round').val() === $round && root.child('rooms/' + $code + '/game/callerUid').val() === auth.uid && (!data.exists() || !newData.exists())",
+            ".validate": "$number.matches(/^n([1-9]|[1-8][0-9]|90)$/) && newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 90"
+          }
+        }
+      }
+    },
+    "marks": {
+      "$code": {
+        ".write": "auth != null && !newData.exists() && (newData.parent().parent().child('rooms/' + $code + '/hostUid').val() === auth.uid || root.child('rooms/' + $code + '/hostUid').val() === auth.uid)",
+        "$round": {
+          ".read": "auth != null",
+          "$uid": {
+            "$number": {
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/game/phase').val() === 'playing' && 'r' + root.child('rooms/' + $code + '/game/round').val() === $round && root.child('rooms/' + $code + '/game/hands').hasChild($uid)",
+              ".validate": "newData.val() === true && root.child('drawn/' + $code + '/' + $round + '/' + $number).exists()"
+            }
+          }
+        }
+      }
+    }
+  }
+}
