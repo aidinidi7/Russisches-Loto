@@ -26,25 +26,26 @@ Dieser Plan deckt Schritt 1 der Reihenfolge im Bauplan ab. Die Schritte 2 bis 6 
 2. Jemand markiert eine Zahl, die nicht gerufen (oder zurückgenommen) wurde: Sie zählt nicht.
 3. Jemand hat die aktuelle Zahl, tippt aber eine Sekunde später: Gewinn wird geteilt, kein Nachlegen.
 4. Jemand tippt eine übersehene Zahl erst Runden später im selben Spiel an: Die Reihe zählt ab dann.
-5. Der Topf ist nicht glatt teilbar (Hälfte von 5 Cent, drei Gewinner): Der Rest bleibt im Topf.
+5. Der Topf ist nicht glatt teilbar (ungerade Cents, mehrere Gewinner): Der Rest bleibt im Topf.
+6. Firebase lässt leere Listen weg (`tops` fehlt): Die Auswertung läuft trotzdem.
 
-Alle fünf stehen als Tests in Task 2.
+Alle sechs stehen als Tests in Task 2.
 
 ---
 
 ### Task 1: Karten und Zufall
 
-**Files:** Create `src/rng.js`, `src/cards.js`, `tests/harness.js`, `tests/cards.test.js`
+**Files:** Create `src/rng.js`, `src/cards.js`, `tests/harness.js`, `tests/run.js`, `tests/cards.test.js`
 
 **Interfaces, Produces:**
 - `createRng(seed: number): () => number`, `randomInt(rand, max): number`, `shuffle(items, rand): array` (Kopie)
 - `CARDS: { [id: string]: number[][] }`, 3 Reihen mit 9 Feldern, 0 = leer. `CARD_IDS: string[]`
-- `test(name, run)`, `equal(actual, expected)`, `ok(value)`, `throws(run, code)`, `report()`. `report()` zeigt im Browser eine Liste, in Node Text und Exit-Code 1 bei Fehlern.
+- `test(name, run)`, `equal(actual, expected)`, `ok(value)`, `throws(run, code)`, `report()`. `report()` zeigt im Browser eine Liste, in Node Text und Exit-Code 1 bei Fehlern. `tests/run.js` lädt alle Testdateien und ruft `report()` einmal auf.
 
 - [ ] **Tests schreiben:** 23 Karten, Nummern 1 bis 24 ohne 22. Jede Reihe hat 5 Zahlen. Jede Zahl steht in ihrer Zehnerspalte (`Math.min(8, Math.floor(n / 10))`). Zusammen mit den Zahlen der fehlenden Karte 22 kommt jede Zahl genau 4-mal vor. `shuffle` lässt das Original unverändert und behält alle Einträge.
-- [ ] **Fehlschlag ansehen:** `node tests/cards.test.js`, Modul nicht gefunden.
+- [ ] **Fehlschlag ansehen:** `node tests/run.js`, Modul nicht gefunden.
 - [ ] **Umsetzen:** `rng.js` aus dem Imposter-Projekt übernehmen, `cards.js` aus den Daten der Vorschau erzeugen.
-- [ ] **Prüfen:** `node tests/cards.test.js` meldet 0 Fehler. Committen.
+- [ ] **Prüfen:** `node tests/run.js` meldet 0 Fehler. Committen.
 
 ### Task 2: Runde, Reihen, Topf
 
@@ -71,10 +72,10 @@ Reihenfolge je Auswertung: oben (nachlegen), Mitte (`Math.floor(pot / 2)`), unte
   - Oben voll: Die anderen legen pro Karte nach, man selbst nicht. Nochmal auswerten ändert nichts. Eine zweite Karte lässt wieder nachlegen.
   - Mitte voll: halber Topf, Rest bleibt, `result` gesetzt. Unten voll: ganzer Topf.
   - Modus `full`: volle Reihen bewirken nichts, die volle Karte gewinnt alles.
-  - Die fünf Fälle aus Review Focus.
+  - Die sechs Fälle aus Review Focus.
   - Mitte und unten bei zwei Personen mit derselben Zahl: erst die Hälfte, dann der Rest.
   - `canUndo`, `isValidStone` (0, 91, 1.5, doppelt), `drawNumber` nach 90 Zahlen `null`, `nextCaller`, `maxCardsEach(2) = 6`, `(5) = 4`, `(10) = 2`.
-- [ ] **Fehlschlag ansehen:** `node tests/game.test.js`
+- [ ] **Fehlschlag ansehen:** `node tests/run.js`
 - [ ] **Umsetzen und prüfen:** 0 Fehler. Committen.
 
 ### Task 3: Abrechnung und Dauertest
@@ -89,4 +90,4 @@ Reihenfolge je Auswertung: oben (nachlegen), Mitte (`Math.floor(pot / 2)`), unte
 
 - [ ] **Tests schreiben:** Danach sind alle Stände ausgeglichen, höchstens `n - 1` Überweisungen, nur positive Beträge, Topf 5 Cent bei 3 Personen ergibt 2, 2, 1. Beträge wie oben.
 - [ ] **Dauertest schreiben:** 400 Abende mit Zufallswerten (Personen, Karten, Modus, Einsatz), Personen übersehen Zahlen und tippen sie später an. Nach jedem Schritt ist die Summe 0, jede Runde endet, die Abrechnung geht auf.
-- [ ] **Fehlschlag ansehen, umsetzen, prüfen:** alle vier Testdateien in Node, dazu `tests/index.html` im Browser. Committen.
+- [ ] **Fehlschlag ansehen, umsetzen, prüfen:** `node tests/run.js` und `tests/index.html` im Browser, beide mit 0 Fehlern. Committen.
