@@ -121,7 +121,7 @@ marks/{code}/{round}/{uid}/{zahl}: true
 
 ## Design
 
-Bordeaux und Holzfässchen sind raus. Die Vorschau zeigt sechs Richtungen: Handheld (wie Imposter), Porzellan, Billard, Stempel, Anzeige, Kreide. Der Nutzer wählt das Standard-Design. Vorschlag: Jeder kann das Design auf seinem Handy selbst umstellen.
+Bordeaux und Holzfässchen sind raus. Auch die zweite Auswahl (Handheld, Porzellan, Billard, Stempel, Anzeige, Kreide) hat nicht überzeugt, nur die Richtung Porzellan. Weil die Familie griechisch ist, zeigt die Vorschau jetzt sechs griechische Richtungen: Mäander, Kykladen, Mati, Vase, Mosaik, Olympia. Der Nutzer wählt das Standard-Design. Vorschlag: Jeder kann das Design auf seinem Handy selbst umstellen.
 
 Es gelten die Imposter-Regeln: mobil zuerst, große Tippflächen, keine Emojis, keine Gedankenstriche, Texte auf Deutsch, Code auf Englisch, Schriften lokal.
 
