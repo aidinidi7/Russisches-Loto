@@ -1,6 +1,6 @@
 # Familien-Loto: Bauplan
 
-Stand: 25.12.2026. Status: Entwurf, wartet auf Freigabe. Reihen-Regel und Design sind entschieden.
+Stand: 25.12.2026. Status: Entwurf, wartet auf Freigabe. Die Reihen-Regel ist entschieden, das Design wird noch ausgewählt.
 
 ## Worum es geht
 
@@ -108,16 +108,23 @@ marks/{code}/{round}/{uid}/{zahl}: true
 | `src/sync.js` | Einziges Modul, das Firebase kennt (Vorlage: Imposter) |
 | `src/online.js` | Verbindet Logik, Firebase und Oberfläche |
 | `src/*-ui.js` | Start und Lobby, Runde, Kasse, Einstellungen |
-| `theme.css` | Das Aussehen (Mäander), komplett austauschbar |
+| `theme.css` | Das Aussehen, komplett austauschbar |
 | `database.rules.json` | Sicherheitsregeln, von Hand in die Konsole kopiert |
 
 **Vorbereitet für den Store:** Spiellogik, Firebase und Geldanzeige sind getrennt, alle Pfade sind relativ. So lässt sich die Seite später mit Capacitor verpacken. Eine Store-Version läuft nur mit Spielgeld, das man weder kaufen noch auszahlen kann.
 
 ## Design
 
-Der Nutzer hat **Mäander** gewählt: blau-weißes Porzellan, das griechische Muster läuft um jede Karte. Die Vorlage steht in `vorschau/index.html`, die übrigen Entwürfe werden nicht übernommen.
+Das Spiel bekommt **von Anfang an ein russisches Aussehen**, so hat es der Nutzer entschieden. Der griechische Entwurf Mäander ist damit vom Tisch. Die Vorschau zeigt sechs Richtungen zur Auswahl:
 
-Für eine mögliche App im Store wäre Mäander zu speziell. Dann kommt am Ende ein neutrales Aussehen dazu. Damit das ohne Umbau geht, stehen alle Farben, Schriften, Rahmen und Zierbilder nur in `theme.css`, und der Name des Spiels steht an einer einzigen Stelle. Jetzt gebaut wird nur Mäander.
+- **Gschel:** blau-weißes Porzellan mit Pinselblumen
+- **Matrjoschka:** bunt, abgedeckt wird mit Püppchen
+- **Basilius:** gestreifte Zwiebelkuppeln, jede Zehnerspalte hat ihre Farbe
+- **Fabergé:** Smaragdgrün und Gold, abgedeckt wird mit Schmuckeiern
+- **Kosmos:** Sputnik, Planeten und Lochkarten
+- **Chochloma:** goldene Ranken und rote Beeren auf Schwarz
+
+Bordeaux und Holz-Optik bleiben außen vor. Gebaut wird nur das gewählte Design. Alle Farben, Schriften, Rahmen und Zierbilder stehen nur in `theme.css`, der Name des Spiels an einer einzigen Stelle. So lässt sich das Aussehen später ohne Umbau tauschen.
 
 Es gelten die Imposter-Regeln: mobil zuerst, große Tippflächen, keine Emojis, keine Gedankenstriche, Texte auf Deutsch, Code auf Englisch, Schriften lokal.
 
