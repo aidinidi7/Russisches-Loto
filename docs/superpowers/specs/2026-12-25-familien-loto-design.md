@@ -1,6 +1,6 @@
 # Familien-Loto: Bauplan
 
-Stand: 25.12.2026. Status: Entwurf, wartet auf Freigabe. Die Reihen-Regel ist entschieden, das Design wird noch ausgewählt.
+Stand: 25.12.2026. Status: freigegeben. Offen ist nur die Hintergrundfarbe von Matrjoschka.
 
 ## Worum es geht
 
@@ -39,7 +39,7 @@ Vom Nutzer entschieden. Oben, Mitte und unten meinen immer den **Platz auf der K
 - Jeder deckt selbst ab. Wer eine Zahl übersieht, hat Pech, bis er sie antippt.
 - Pro Runde ruft eine Person. Die Zahlen zieht die App, oder man zieht echte Steine und tippt die Zahl ein.
 
-Meine Annahmen, bitte prüfen:
+Claudes Annahmen, dem Nutzer vorgelegt und ohne Einwand:
 
 - Jede Runde gibt es neue, zufällige Karten.
 - Pro Karte lässt die obere Reihe nur einmal nachlegen.
@@ -101,6 +101,7 @@ marks/{code}/{round}/{uid}/{zahl}: true
 
 | Datei | Aufgabe |
 |---|---|
+| `src/rng.js` | Zufall und Mischen (Vorlage: Imposter) |
 | `src/cards.js` | Die Karten, abgetippt von den Fotos |
 | `src/game.js` | Verteilen, Reihen, Topf und Gewinne, ohne Oberfläche und ohne Firebase |
 | `src/money.js` | Abrechnung und Anzeige in Euro oder Spielgeld |
@@ -108,23 +109,21 @@ marks/{code}/{round}/{uid}/{zahl}: true
 | `src/sync.js` | Einziges Modul, das Firebase kennt (Vorlage: Imposter) |
 | `src/online.js` | Verbindet Logik, Firebase und Oberfläche |
 | `src/*-ui.js` | Start und Lobby, Runde, Kasse, Einstellungen |
-| `theme.css` | Das Aussehen, komplett austauschbar |
+| `theme.css` | Matrjoschka und Gschel, komplett austauschbar |
 | `database.rules.json` | Sicherheitsregeln, von Hand in die Konsole kopiert |
 
 **Vorbereitet für den Store:** Spiellogik, Firebase und Geldanzeige sind getrennt, alle Pfade sind relativ. So lässt sich die Seite später mit Capacitor verpacken. Eine Store-Version läuft nur mit Spielgeld, das man weder kaufen noch auszahlen kann.
 
 ## Design
 
-Das Spiel bekommt **von Anfang an ein russisches Aussehen**, so hat es der Nutzer entschieden. Der griechische Entwurf Mäander ist damit vom Tisch. Die Vorschau zeigt sechs Richtungen zur Auswahl:
+Das Spiel bekommt **von Anfang an ein russisches Aussehen**. Der Nutzer hat aus sechs Entwürfen gewählt:
 
-- **Gschel:** blau-weißes Porzellan mit Pinselblumen
-- **Matrjoschka:** bunt, abgedeckt wird mit Püppchen
-- **Basilius:** gestreifte Zwiebelkuppeln, jede Zehnerspalte hat ihre Farbe
-- **Fabergé:** Smaragdgrün und Gold, abgedeckt wird mit Schmuckeiern
-- **Kosmos:** Sputnik, Planeten und Lochkarten
-- **Chochloma:** goldene Ranken und rote Beeren auf Schwarz
+- **Matrjoschka** ist der Standard: Die gerufene Zahl steht auf der Schürze der Puppe, abgedeckt wird mit kleinen Püppchen. Der erste Hintergrund war zu grell gelb. Zur Wahl stehen Mint, Rosé und Pflaume (dunkel). Bis der Nutzer entscheidet, gilt Mint.
+- **Gschel** bleibt als zweites Design: blau-weißes Porzellan mit Pinselblumen. Jeder stellt das Design auf seinem Handy selbst um.
 
-Bordeaux und Holz-Optik bleiben außen vor. Gebaut wird nur das gewählte Design. Alle Farben, Schriften, Rahmen und Zierbilder stehen nur in `theme.css`, der Name des Spiels an einer einzigen Stelle. So lässt sich das Aussehen später ohne Umbau tauschen.
+Vorlage für beide ist `vorschau/index.html`. Alle Farben, Schriften, Rahmen und Zierbilder stehen nur in `theme.css`, der Name des Spiels an einer einzigen Stelle. So lässt sich das Aussehen später ohne Umbau tauschen.
+
+**Bedienung auf dem Handy** (Empfehlungen aus den Skills `mobile-native` und `emil-design-eng` von Emil Kowalski, auf Hinweis des Nutzers): Knöpfe reagieren sofort beim Berühren, kein grauer Blitz beim Antippen, Beträge springen beim Ändern nicht, Eingabefelder ab 16px Schrift, Rand für Kamera-Aussparung und Home-Balken, Animationen unter 300 ms und abschaltbar über die Handy-Einstellung.
 
 Es gelten die Imposter-Regeln: mobil zuerst, große Tippflächen, keine Emojis, keine Gedankenstriche, Texte auf Deutsch, Code auf Englisch, Schriften lokal.
 
