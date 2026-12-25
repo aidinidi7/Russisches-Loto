@@ -1,6 +1,6 @@
 # Familien-Loto: Bauplan
 
-Stand: 25.12.2026. Status: Entwurf, wartet auf Freigabe. Offen sind die Reihen-Regel und das Standard-Design (siehe unten).
+Stand: 25.12.2026. Status: Entwurf, wartet auf Freigabe. Reihen-Regel und Design sind entschieden.
 
 ## Worum es geht
 
@@ -28,7 +28,7 @@ Die Familie spielt Russisches Loto um kleine Einsätze, aber Kleingeld und Mater
 
 ## Regeln
 
-Vom Nutzer entschieden:
+Vom Nutzer entschieden. Oben, Mitte und unten meinen immer den **Platz auf der Karte**, nicht die Anzahl voller Reihen:
 
 - Zu Rundenbeginn zahlen alle den Einsatz pro Karte, auch wer ruft.
 - **Oben voll:** Alle anderen legen den Einsatz pro Karte nach. Das kann in einer Runde beliebig oft passieren.
@@ -41,22 +41,16 @@ Vom Nutzer entschieden:
 
 Meine Annahmen, bitte prüfen:
 
+- Jede Runde gibt es neue, zufällige Karten.
 - Pro Karte lässt die obere Reihe nur einmal nachlegen.
-- Werden zwei Personen mit derselben Zahl fertig, zählt das als gleichzeitig: Gewinne werden geteilt, und beide sind vom Nachlegen befreit. Nicht teilbare Cents bleiben im Topf.
-- Bringt eine Zahl mehrere Reihen gleichzeitig, gilt die Reihenfolge oben, Mitte, unten.
+- Werden zwei Personen mit derselben Zahl fertig, zählt das als gleichzeitig: Gewinne werden geteilt, und beide sind vom Nachlegen befreit. Nicht teilbare Cents bleiben im Topf. Das gilt auch, wenn jemand die gerade gerufene Zahl hat, aber eine Sekunde langsamer tippt.
+- Bringt eine Zahl mehrere Reihen gleichzeitig, gilt die Reihenfolge oben, Mitte, unten: erst nachlegen, dann der halbe Topf, dann der Rest.
 - Gerufen wird reihum, der Host kann jemanden festlegen.
 - Bei der Person, die ruft, deckt die App die Karten selbst ab.
 - Hört ihr auf, wird der Rest im Topf gleichmäßig verteilt.
-
-### Offen: Was heißt "1., 2., 3. Reihe"?
-
-Der Plan geht vom **Platz auf der Karte** aus (oben, Mitte, unten). Die andere Lesart ist die **Anzahl** voller Reihen auf einer Karte. Der Unterschied zeigt sich beim Nachlegen. Simuliert mit 10 Karten im Spiel, 3.000 Runden je Variante:
-
-| Lesart | Nachlegen pro Runde | Runde endet nach |
-|---|---|---|
-| Platz auf der Karte | etwa 0,5-mal | etwa 47 Zahlen |
-| Anzahl, Schluss bei der 2. Reihe | etwa 4-mal | etwa 63 Zahlen |
-| Anzahl, Schluss bei der 3. Reihe | etwa 7-mal | etwa 76 Zahlen |
+- Euro oder Spielgeld wird vor der ersten Runde festgelegt und gilt dann für den ganzen Abend.
+- Der eigene Stand darf ins Minus gehen, abgerechnet wird erst am Ende.
+- Sind alle 90 Zahlen gerufen und niemand hat gewonnen, geht es weiter, bis jemand seine übersehene Zahl antippt.
 
 ## Ansätze
 
@@ -114,14 +108,16 @@ marks/{code}/{round}/{uid}/{zahl}: true
 | `src/sync.js` | Einziges Modul, das Firebase kennt (Vorlage: Imposter) |
 | `src/online.js` | Verbindet Logik, Firebase und Oberfläche |
 | `src/*-ui.js` | Start und Lobby, Runde, Kasse, Einstellungen |
-| `themes.css` | Die Designs als austauschbare Farben, Schriften und Formen |
+| `theme.css` | Das Aussehen (Mäander), komplett austauschbar |
 | `database.rules.json` | Sicherheitsregeln, von Hand in die Konsole kopiert |
 
 **Vorbereitet für den Store:** Spiellogik, Firebase und Geldanzeige sind getrennt, alle Pfade sind relativ. So lässt sich die Seite später mit Capacitor verpacken. Eine Store-Version läuft nur mit Spielgeld, das man weder kaufen noch auszahlen kann.
 
 ## Design
 
-Bordeaux und Holzfässchen sind raus. Auch die zweite Auswahl (Handheld, Porzellan, Billard, Stempel, Anzeige, Kreide) hat nicht überzeugt, nur die Richtung Porzellan. Weil die Familie griechisch ist, zeigt die Vorschau jetzt sechs griechische Richtungen: Mäander, Kykladen, Mati, Vase, Mosaik, Olympia. Der Nutzer wählt das Standard-Design. Vorschlag: Jeder kann das Design auf seinem Handy selbst umstellen.
+Der Nutzer hat **Mäander** gewählt: blau-weißes Porzellan, das griechische Muster läuft um jede Karte. Die Vorlage steht in `vorschau/index.html`, die übrigen Entwürfe werden nicht übernommen.
+
+Für eine mögliche App im Store wäre Mäander zu speziell. Dann kommt am Ende ein neutrales Aussehen dazu. Damit das ohne Umbau geht, stehen alle Farben, Schriften, Rahmen und Zierbilder nur in `theme.css`, und der Name des Spiels steht an einer einzigen Stelle. Jetzt gebaut wird nur Mäander.
 
 Es gelten die Imposter-Regeln: mobil zuerst, große Tippflächen, keine Emojis, keine Gedankenstriche, Texte auf Deutsch, Code auf Englisch, Schriften lokal.
 
