@@ -1,0 +1,147 @@
+# Familien-Loto: Bauplan
+
+Stand: 25.12.2026. Status: Entwurf, wartet auf Freigabe. Offen sind die Reihen-Regel und das Standard-Design (siehe unten).
+
+## Worum es geht
+
+Die Familie spielt Russisches Loto um kleine Einsätze, aber Kleingeld und Material zum Abdecken fehlen. Künftig hat jeder seine Karten auf dem eigenen Handy, die App führt Topf und Kasse, und am Ende zeigt sie, wer wem was überweist. Gespielt wird zusammen an einem Tisch.
+
+**Ziele**
+
+- Beitreten wie beim Imposter: Link öffnen, Namen eintippen, fertig.
+- Der Host stellt Einsatz, Modus und Karten ein, die App rechnet auf den Cent genau.
+- Wer ruft, spielt bequem gleichzeitig mit.
+- Keine Kosten, kein eigener Server.
+
+**Nicht dabei**
+
+- Bezahlen in der App. Überwiesen wird privat.
+- Spielen über Entfernung mit Ton oder Bild
+- App im Store (vorbereitet, aber nicht gebaut)
+- Mitspieler ohne eigenes Handy
+
+**Darf nicht passieren**
+
+- Geld verschwindet oder entsteht durch Rundung.
+- Ein Neuladen oder ein gesperrtes Handy verliert Karten, Kreuze oder den Kassenstand.
+- Es entstehen Kosten.
+
+## Regeln
+
+Vom Nutzer entschieden:
+
+- Zu Rundenbeginn zahlen alle den Einsatz pro Karte, auch wer ruft.
+- **Oben voll:** Alle anderen legen den Einsatz pro Karte nach. Das kann in einer Runde beliebig oft passieren.
+- **Mitte voll:** halber Topf, die Runde ist vorbei. Der Rest bleibt für die nächste Runde liegen.
+- **Unten voll:** ganzer Topf, die Runde ist vorbei.
+- **Modus "Ganze Karte":** Wer zuerst eine Karte komplett voll hat, gewinnt den ganzen Topf. Dafür gibt es einen eigenen, höheren Einsatz.
+- Karten werden zufällig verteilt, keine kommt doppelt vor. Mehrere Karten pro Person sind möglich.
+- Jeder deckt selbst ab. Wer eine Zahl übersieht, hat Pech, bis er sie antippt.
+- Pro Runde ruft eine Person. Die Zahlen zieht die App, oder man zieht echte Steine und tippt die Zahl ein.
+
+Meine Annahmen, bitte prüfen:
+
+- Pro Karte lässt die obere Reihe nur einmal nachlegen.
+- Werden zwei Personen mit derselben Zahl fertig, zählt das als gleichzeitig: Gewinne werden geteilt, und beide sind vom Nachlegen befreit. Nicht teilbare Cents bleiben im Topf.
+- Bringt eine Zahl mehrere Reihen gleichzeitig, gilt die Reihenfolge oben, Mitte, unten.
+- Gerufen wird reihum, der Host kann jemanden festlegen.
+- Bei der Person, die ruft, deckt die App die Karten selbst ab.
+- Hört ihr auf, wird der Rest im Topf gleichmäßig verteilt.
+
+### Offen: Was heißt "1., 2., 3. Reihe"?
+
+Der Plan geht vom **Platz auf der Karte** aus (oben, Mitte, unten). Die andere Lesart ist die **Anzahl** voller Reihen auf einer Karte. Der Unterschied zeigt sich beim Nachlegen. Simuliert mit 10 Karten im Spiel, 3.000 Runden je Variante:
+
+| Lesart | Nachlegen pro Runde | Runde endet nach |
+|---|---|---|
+| Platz auf der Karte | etwa 0,5-mal | etwa 47 Zahlen |
+| Anzahl, Schluss bei der 2. Reihe | etwa 4-mal | etwa 63 Zahlen |
+| Anzahl, Schluss bei der 3. Reihe | etwa 7-mal | etwa 76 Zahlen |
+
+## Ansätze
+
+1. **Host-Handy ist die Kasse (gewählt).** Alle schreiben ihren Teil nach Firebase, das Handy des Hosts wertet aus und schreibt Topf und Kasse. Einfach und kostenlos. Nachteil: Ist das Host-Handy weg, wartet das Spiel.
+2. **Jedes Handy rechnet selbst.** So macht es Imposter. Beim Loto hängt das Ergebnis aber davon ab, wer wann getippt hat. Kommen die Tipps in anderer Reihenfolge an, hätten zwei Handys verschiedene Kassenstände.
+3. **Ein Server-Programm rechnet.** Am sichersten, braucht aber den Firebase-Tarif mit Abrechnung nach Verbrauch. Erst nötig, wenn Fremde mitspielen.
+
+Der Nutzer hat "Firebase-Webseite wie unser Imposter" entschieden. Ansatz 1 innerhalb davon ist Claudes Wahl.
+
+## Ablauf
+
+- **Start:** Raum hosten oder per Link beziehungsweise vierstelligem Code beitreten. Die App merkt sich den Namen.
+- **Lobby:** Spielerliste. Der Host sieht Einsatz, Modus, Ziehart, Karten pro Person, Euro oder Spielgeld. 2 bis 10 Personen, höchstens 6 Karten pro Person und nie mehr, als es Karten gibt.
+- **Runde:** Topf, eigener Stand, die drei Ziele mit aktuellen Beträgen, letzte Zahl groß, eigene Karten untereinander. Einmal tippen deckt die Zahl auf allen eigenen Karten ab. Wer eine nicht gerufene Zahl antippt, bekommt einen Hinweis.
+- **Rufen:** Knopf "Nächste Zahl" oder Zahlenfeld für echte Steine, darunter die eigenen Karten. Die letzte Zahl lässt sich zurücknehmen, solange sie keine Reihe vollgemacht hat.
+- **Rundenende:** Wer hat was gewonnen, was bleibt im Topf. Der Host startet die nächste Runde.
+- **Kasse:** Stand aller, Verlauf, möglichst wenige Überweisungen, Knopf zum Kopieren für WhatsApp. Bei Spielgeld entfällt die Abrechnung.
+- **Abend beenden:** Der Host schließt ab, alle sehen die Abrechnung.
+
+**Kommen, gehen, Verbindung weg**
+
+- Teilnehmer, Karten und Einsatz stehen ab Rundenbeginn fest. Wer später kommt, spielt ab der nächsten Runde mit.
+- Wer geht, bleibt mit seinem Stand in der Kasse.
+- Fällt das Handy der rufenden Person aus, kann der Host das Rufen übernehmen.
+- Nach dem Neuladen geht es an derselben Stelle weiter, auch beim Host.
+- Der Bildschirm bleibt während der Runde an.
+
+## Technik
+
+Wie Imposter: JavaScript-Module ohne Framework und ohne Build-Schritt, GitHub Pages, Firebase Realtime Database in Europa, anonyme Anmeldung, Spark-Tarif ohne Zahlungskonto. Loto bekommt ein **eigenes Firebase-Projekt**, damit sich Regeln und Limits nicht in die Quere kommen. Das Repo wird erst am Ende öffentlich, denn GitHub Pages braucht das im Gratis-Tarif. Bis dahin wird lokal und im Heimnetz getestet.
+
+```
+rooms/{code}
+  hostUid, updatedAt, version
+  settings: { mode, stake, fullStake, draw, currency }
+  players/{uid}: { name, joinedAt, online, cards }
+  game: { phase, round, callerUid, stake, mode, pot, roster, hands, tops, result }
+  balances/{uid}, log
+drawn/{code}/{round}/{zahl}: Position in der Reihenfolge
+marks/{code}/{round}/{uid}/{zahl}: true
+```
+
+- Phasen: `lobby`, `playing`, `over`, `done`.
+- Nur der Host schreibt `rooms` (jeder nur seinen eigenen Spielereintrag), nur wer ruft schreibt `drawn`, jeder nur seine eigenen `marks`. Die Regeln lassen nur gerufene Zahlen als Markierung zu.
+- Beträge sind ganze Zahlen (Cent oder Taler). Summe aller Stände plus Topf ist immer null. Diese Prüfung läuft bei jeder Auswertung mit.
+- Ein Raum gilt 24 Stunden nach der letzten Aktivität als frei.
+- Restrisiko wie bei Imposter: Wer sich technisch auskennt, könnte schummeln, und vierstellige Codes sind erratbar.
+
+| Datei | Aufgabe |
+|---|---|
+| `src/cards.js` | Die Karten, abgetippt von den Fotos |
+| `src/game.js` | Verteilen, Reihen, Topf und Gewinne, ohne Oberfläche und ohne Firebase |
+| `src/money.js` | Abrechnung und Anzeige in Euro oder Spielgeld |
+| `src/room.js` | Namen, Teilnehmer, erlaubte Phasenwechsel (Vorlage: Imposter) |
+| `src/sync.js` | Einziges Modul, das Firebase kennt (Vorlage: Imposter) |
+| `src/online.js` | Verbindet Logik, Firebase und Oberfläche |
+| `src/*-ui.js` | Start und Lobby, Runde, Kasse, Einstellungen |
+| `themes.css` | Die Designs als austauschbare Farben, Schriften und Formen |
+| `database.rules.json` | Sicherheitsregeln, von Hand in die Konsole kopiert |
+
+**Vorbereitet für den Store:** Spiellogik, Firebase und Geldanzeige sind getrennt, alle Pfade sind relativ. So lässt sich die Seite später mit Capacitor verpacken. Eine Store-Version läuft nur mit Spielgeld, das man weder kaufen noch auszahlen kann.
+
+## Design
+
+Bordeaux und Holzfässchen sind raus. Die Vorschau zeigt sechs Richtungen: Handheld (wie Imposter), Porzellan, Billard, Stempel, Anzeige, Kreide. Der Nutzer wählt das Standard-Design. Vorschlag: Jeder kann das Design auf seinem Handy selbst umstellen.
+
+Es gelten die Imposter-Regeln: mobil zuerst, große Tippflächen, keine Emojis, keine Gedankenstriche, Texte auf Deutsch, Code auf Englisch, Schriften lokal.
+
+## Karten
+
+23 von 24 Karten sind abgetippt und geprüft: Über den ganzen Satz kommt jede Zahl genau viermal vor. Karte 22 fehlt auf den Fotos. Ihre Zahlen stehen rechnerisch fest (6, 8, 10, 17, 24, 32, 35, 43, 52, 55, 61, 68, 70, 83, 86), die Aufteilung auf die Reihen nicht. Bis ein Foto da ist, wird mit 23 Karten gespielt.
+
+## Test
+
+- `game.js` und `money.js`: simulierte Runden mit Prüfung, dass das Geld immer aufgeht, dazu gezielte Fälle (Gleichstand, mehrere Reihen auf einmal, übersehene Zahl, ungerade Cents).
+- Testseiten im Browser wie bei Imposter, Regeltest gegen das echte Firebase-Projekt.
+- Durchlauf mit drei getrennten Browser-Profilen, danach ein Probeabend auf echten Handys.
+
+## Reihenfolge
+
+Nach jedem Schritt gibt es Feedback vom Nutzer.
+
+1. Spiellogik mit Tests
+2. Firebase-Projekt einrichten (Nutzer, mit Anleitung), Regeln einspielen
+3. Beitreten und Lobby
+4. Runde: rufen, abdecken, Topf
+5. Kasse, Einstellungen, Abend beenden
+6. Design einbauen, Probeabend, Repo öffentlich machen
