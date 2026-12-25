@@ -1,5 +1,6 @@
 import {
   canUndo, coveredNumbers, createGame, drawNumber, evaluate, isValidStone, maxCardsEach, missingInRow, nextCaller,
+  takeOverCalling,
 } from "../src/game.js";
 import { CARDS } from "../src/cards.js";
 import { createRng } from "../src/rng.js";
@@ -173,6 +174,14 @@ test("Rufen geht reihum", () => {
   const uids = ["a", "b", "c"];
   equal([undefined, "a", "c", "weg"].map((last) => nextCaller(uids, last)), ["a", "b", "a", "a"]);
 });
+
+test("Rufen übernehmen: Karten der ausgefallenen Person decken sich weiter selbst ab", () => {
+  const game = takeOverCalling(running(HANDS), "a");
+  equal(game.callerUid, "a");
+  equal(["a", "b", "c"].map((uid) => coveredNumbers(game, uid, [5, 6], {}).size), [2, 0, 2]);
+  equal(evaluate(game, row("3", TOP), {}).events, [{ type: "top", winners: ["c"], each: 50 }]);
+});
+test("Rufen übernehmen: nur wer mitspielt", () => throws(() => takeOverCalling(running(HANDS), "fremd"), "players"));
 
 // ---------- Hilfen fuer die Anzeige ----------
 test("Karten pro Person: höchstens 6 und nie mehr als vorhanden", () => {

@@ -1,5 +1,6 @@
 // Spiellogik: verteilen, Reihen erkennen, Topf und Staende fuehren. Kennt weder Oberflaeche noch Firebase.
 import { CARD_IDS, CARDS } from "./cards.js";
+import { assertBalanced } from "./money.js";
 import { randomInt, shuffle } from "./rng.js";
 
 export const MIN_PLAYERS = 2;
@@ -15,11 +16,6 @@ function fail(code) {
 
 const total = (values) => values.reduce((sum, value) => sum + value, 0);
 
-/** Geld darf nie entstehen oder verschwinden: Alle Staende plus Topf ergeben immer 0. */
-function assertBalanced({ pot, balances }) {
-  if (pot + total(Object.values(balances)) !== 0) fail("money");
-}
-
 /** So viele Karten kann jeder hoechstens bekommen, wenn alle gleich viele nehmen. */
 export function maxCardsEach(playerCount) {
   return Math.min(MAX_CARDS, Math.floor(CARD_IDS.length / playerCount));
@@ -30,13 +26,19 @@ export function nextCaller(uids, lastCaller) {
   return uids[(uids.indexOf(lastCaller) + 1) % uids.length];
 }
 
+/** Faellt das Handy der rufenden Person aus, ruft uid weiter. Die Karten der Person decken sich weiter selbst ab. */
+export function takeOverCalling(game, uid) {
+  if (!game.hands[uid]) fail("players");
+  return { ...game, callerUid: uid, autoCover: [...(game.autoCover ?? []), game.callerUid] };
+}
+
 /** Neue Runde: Karten verteilen und Einsatz einsammeln. roster = [{ uid, cards }] */
 export function createGame({ round, roster, callerUid, mode, stake, pot, balances }, rand = Math.random) {
   if (roster.length < MIN_PLAYERS || roster.length > MAX_PLAYERS) fail("players");
   if (!roster.some(({ uid }) => uid === callerUid)) fail("players");
   if (roster.some(({ cards }) => !Number.isInteger(cards) || cards < 1 || cards > MAX_CARDS)) fail("cards");
   if (total(roster.map(({ cards }) => cards)) > CARD_IDS.length) fail("cards");
-  assertBalanced({ pot, balances });
+  assertBalanced(pot, balances);
 
   const deck = shuffle(CARD_IDS, rand);
   const hands = Object.fromEntries(roster.map(({ uid, cards }) => [uid, deck.splice(0, cards).sort((a, b) => a - b)]));
@@ -64,7 +66,7 @@ function payOut(game, winners, amount) {
 
 /** Abgedeckte Zahlen einer Person. Wer ruft, muss nicht tippen. Nicht gerufene Zahlen zaehlen nie. */
 export function coveredNumbers(game, uid, drawn, marks) {
-  if (uid === game.callerUid) return new Set(drawn);
+  if (uid === game.callerUid || game.autoCover?.includes(uid)) return new Set(drawn);
   const own = new Set(marks?.[uid] ?? []);
   return new Set(drawn.filter((n) => own.has(n)));
 }
@@ -73,7 +75,7 @@ export function missingInRow(cardId, row, covered) {
   return CARDS[cardId][row].filter((n) => n !== 0 && !covered.has(n));
 }
 
-const isRowFull = (cardId, row, covered) => missingInRow(cardId, row, covered).length === 0;
+const isRowFull = (cardId, row, covered) => CARDS[cardId][row].every((n) => n === 0 || covered.has(n));
 const isCardFull = (cardId, covered) => [TOP, MIDDLE, BOTTOM].every((row) => isRowFull(cardId, row, covered));
 
 /**
@@ -87,12 +89,12 @@ export function evaluate(game, drawn = [], marks = {}) {
   const next = { ...game, balances: { ...game.balances }, tops: [...(game.tops ?? [])], result: null };
   const events = [];
   const covered = Object.fromEntries(uids.map((uid) => [uid, coveredNumbers(game, uid, drawn, marks)]));
-  const withCurrent = Object.fromEntries(uids.map((uid) => [uid, new Set([...covered[uid], ...drawn.slice(-1)])]));
+  const withCurrent = (uid) => new Set([...covered[uid], ...drawn.slice(-1)]);
 
   /** Wer das Ziel erreicht hat. Wem dann nur noch der Tipp auf die aktuelle Zahl fehlt, der zaehlt mit. */
   const finishers = (isDone) => {
     const reached = (uid, numbers) => game.hands[uid].some((id) => isDone(id, numbers));
-    return uids.some((uid) => reached(uid, covered[uid])) ? uids.filter((uid) => reached(uid, withCurrent[uid])) : [];
+    return uids.some((uid) => reached(uid, covered[uid])) ? uids.filter((uid) => reached(uid, withCurrent(uid))) : [];
   };
   const finish = (type, winners, amount) => {
     next.result = { type, winners, each: payOut(next, winners, amount) };
@@ -106,7 +108,10 @@ export function evaluate(game, drawn = [], marks = {}) {
     const isNewTop = (id, numbers) => !next.tops.includes(id) && isRowFull(id, TOP, numbers);
     const onTop = finishers(isNewTop);
     if (onTop.length) {
-      next.tops.push(...onTop.flatMap((uid) => game.hands[uid].filter((id) => isNewTop(id, withCurrent[uid]))));
+      next.tops.push(...onTop.flatMap((uid) => {
+        const numbers = withCurrent(uid);
+        return game.hands[uid].filter((id) => isNewTop(id, numbers));
+      }));
       collectStakes(next, uids.filter((uid) => !onTop.includes(uid)));
       events.push({ type: "top", winners: onTop, each: game.stake });
     }
@@ -118,7 +123,7 @@ export function evaluate(game, drawn = [], marks = {}) {
 
   if (!events.length) return { game, events };
   next.settledAt = drawn.length;
-  assertBalanced(next);
+  assertBalanced(next.pot, next.balances);
   return { game: next, events };
 }
 

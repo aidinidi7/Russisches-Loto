@@ -87,8 +87,8 @@ rooms/{code}
   hostUid, updatedAt, version
   settings: { mode, stake, fullStake, draw, currency }
   players/{uid}: { name, joinedAt, online, cards }
-  game: { phase, round, callerUid, stake, mode, pot, roster, hands, tops, result }
-  balances/{uid}, log
+  game: { phase, round, callerUid, autoCover, stake, mode, pot, balances, hands, tops, settledAt, result }
+  log
 drawn/{code}/{round}/{zahl}: Position in der Reihenfolge
 marks/{code}/{round}/{uid}/{zahl}: true
 ```
@@ -104,7 +104,7 @@ marks/{code}/{round}/{uid}/{zahl}: true
 | `src/rng.js` | Zufall und Mischen (Vorlage: Imposter) |
 | `src/cards.js` | Die Karten, abgetippt von den Fotos |
 | `src/game.js` | Verteilen, Reihen, Topf und Gewinne, ohne Oberfläche und ohne Firebase |
-| `src/money.js` | Abrechnung und Anzeige in Euro oder Spielgeld |
+| `src/money.js` | Prüfsumme, Abrechnung und Anzeige in Euro oder Spielgeld |
 | `src/room.js` | Namen, Teilnehmer, erlaubte Phasenwechsel (Vorlage: Imposter) |
 | `src/sync.js` | Einziges Modul, das Firebase kennt (Vorlage: Imposter) |
 | `src/online.js` | Verbindet Logik, Firebase und Oberfläche |
@@ -141,7 +141,7 @@ Es gelten die Imposter-Regeln: mobil zuerst, große Tippflächen, keine Emojis, 
 
 Nach jedem Schritt gibt es Feedback vom Nutzer.
 
-1. Spiellogik mit Tests
+1. Spiellogik mit Tests (fertig)
 2. Firebase-Projekt einrichten (Nutzer, mit Anleitung), Regeln einspielen
 3. Beitreten und Lobby
 4. Runde: rufen, abdecken, Topf
