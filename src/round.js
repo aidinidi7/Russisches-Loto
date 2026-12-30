@@ -27,9 +27,9 @@ export function startRound(room, uids, rand = Math.random) {
 }
 
 /** Wertet Zahlen und Kreuze aus. null, wenn sich an Topf und Staenden nichts aendert. */
-export function judge(game, drawn, marks) {
+export function judge(game, drawn, marks, stones = false) {
   if (game.phase !== "playing") return null;
-  const { game: next, events } = evaluate(game, drawn, marks);
+  const { game: next, events } = evaluate(game, drawn, marks, stones);
   if (!events.length) return null;
 
   let { pot } = game;
@@ -54,16 +54,23 @@ export function takeOver(room, uid) {
 }
 
 /**
- * Welche eine Zahl fehlt am ehesten zum Gewinn? row ist null, wenn die ganze Karte gemeint ist.
- * Rechnet nur mit den eigenen Kreuzen, verraet also nicht, dass eine Zahl uebersehen wurde.
+ * Echte Steine: alle getippten Zahlen, die zuletzt getippte hinten. Das ist die aktuelle Zahl.
+ * order: letzte Reihenfolge. before und after: Kreuze aller Personen vor und nach dem Tipp.
  */
-export function nearMiss(game, uid, covered) {
+export function tapOrder(order, before, after) {
+  const all = new Set(Object.values(after).flat());
+  const fresh = new Set(Object.entries(after).flatMap(([uid, numbers]) => numbers.filter((n) => !before[uid]?.includes(n))));
+  return [...order.filter((n) => all.has(n) && !fresh.has(n)), ...fresh];
+}
+
+/** Alles, wozu genau eine Zahl fehlt, das Wertvollste zuerst. row ist "full", wenn die ganze Karte gemeint ist. */
+function almostDone(game, uid, covered) {
   const found = [];
   for (const cardId of game.hands[uid] ?? []) {
     const missing = CARDS[cardId].map((_, row) => missingInRow(cardId, row, covered));
     if (game.mode === "full") {
       const all = missing.flat();
-      if (all.length === 1) found.push({ cardId, row: null, number: all[0] });
+      if (all.length === 1) found.push({ cardId, row: "full", number: all[0] });
     } else {
       missing.forEach((numbers, row) => {
         const counted = row === 0 && game.tops.includes(cardId);
@@ -71,5 +78,23 @@ export function nearMiss(game, uid, covered) {
       });
     }
   }
-  return found.sort((a, b) => b.row - a.row)[0] ?? null;
+  return found.sort((a, b) => b.row - a.row);
+}
+
+/**
+ * Welche eine Zahl fehlt am ehesten zum Gewinn? Rechnet nur mit den eigenen Kreuzen, verraet
+ * also nicht, dass eine Zahl uebersehen wurde.
+ */
+export function nearMiss(game, uid, covered) {
+  return almostDone(game, uid, covered)[0] ?? null;
+}
+
+/** Was macht der Tipp auf diese Zahl voll? 0 bis 2 fuer die Reihe, "full" fuer die ganze Karte, sonst null. */
+export function finishedBy(game, uid, covered, number) {
+  return almostDone(game, uid, covered).find((goal) => goal.number === number)?.row ?? null;
+}
+
+/** Ein Kreuz laesst sich zuruecknehmen, solange es zu keiner oberen Reihe gehoert, die schon gezaehlt hat. */
+export function canUncover(game, uid, number) {
+  return !game.hands[uid].some((cardId) => game.tops.includes(cardId) && CARDS[cardId][0].includes(number));
 }

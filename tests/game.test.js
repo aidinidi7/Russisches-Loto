@@ -1,6 +1,5 @@
 import {
-  canUndo, coveredNumbers, createGame, drawNumber, evaluate, isValidStone, maxCardsEach, missingInRow, nextCaller,
-  takeOverCalling,
+  coveredNumbers, createGame, drawNumber, evaluate, maxCardsEach, missingInRow, nextCaller, takeOverCalling,
 } from "../src/game.js";
 import { CARDS } from "../src/cards.js";
 import { createRng } from "../src/rng.js";
@@ -15,7 +14,7 @@ function running(hands, overrides = {}) {
   const balances = Object.fromEntries(Object.entries(hands).map(([uid, ids]) => [uid, -ids.length * stake]));
   const pot = -Object.values(balances).reduce((a, b) => a + b, 0);
   return {
-    round: 1, mode: "rows", stake, callerUid: "c", hands, tops: [], pot, balances, settledAt: 0, result: null, ...overrides,
+    round: 1, mode: "rows", stake, callerUid: "c", hands, tops: [], pot, balances, result: null, ...overrides,
   };
 }
 const HANDS = { a: ["18"], b: ["9"], c: ["3"] };
@@ -168,19 +167,22 @@ test("Auswerten verändert den alten Stand nicht", () => {
   equal(before, copy);
 });
 
+// ---------- Echte Steine ----------
+test("Echte Steine: auch wer zieht, deckt selbst ab", () => {
+  const game = running(HANDS);
+  equal([...coveredNumbers(game, "c", [5, 6], { c: [6] }, true)], [6]);
+  equal([...coveredNumbers({ ...game, autoCover: ["b"] }, "b", [5, 6], {}, true)], []);
+  equal(evaluate(game, row("3", BOTTOM), { a: row("3", BOTTOM) }, true).events, []);
+  equal(evaluate(game, row("3", BOTTOM), { c: row("3", BOTTOM) }, true).game.result, { type: "bottom", winners: ["c"], each: 150 });
+});
+test("Echte Steine: wem nur noch der Tipp auf dieselbe Zahl fehlt, der gewinnt mit", () => {
+  // Karte 9 und 15 haben in der Mitte beide die 37.
+  const taps = [...row("9", MIDDLE), ...row("15", MIDDLE)].filter((n) => n !== 37).concat(37);
+  const game = running({ a: ["9"], b: ["15"], c: ["18"] });
+  equal(evaluate(game, taps, { a: taps, b: taps.slice(0, -1) }, true).game.result.winners, ["a", "b"]);
+});
+
 // ---------- Rufen ----------
-test("Zurücknehmen: nur solange die letzte Zahl nichts ausgelöst hat", () => {
-  const fresh = running(HANDS);
-  equal([canUndo(fresh, []), canUndo(fresh, [5])], [false, true]);
-  const drawn = row("18", TOP);
-  const paid = evaluate(fresh, drawn, { a: drawn }).game;
-  equal([canUndo(paid, drawn), canUndo(paid, [...drawn, 1])], [false, true]);
-  const over = evaluate(fresh, row("18", BOTTOM), { a: row("18", BOTTOM) }).game;
-  equal(canUndo(over, [...row("18", BOTTOM), 1]), false);
-});
-test("Echte Steine: nur ganze Zahlen von 1 bis 90, die noch nicht gerufen sind", () => {
-  equal([1, 90, 0, 91, 1.5, 7, NaN].map((n) => isValidStone(n, [7])), [true, true, false, false, false, false, false]);
-});
 test("Ziehen: 90 verschiedene Zahlen, danach keine mehr", () => {
   const [rand, drawn] = [createRng(3), []];
   for (let i = 0; i < 90; i++) drawn.push(drawNumber(drawn, rand));

@@ -1,7 +1,7 @@
 // Einziges Modul, das Firebase kennt: anmelden, Raum anlegen, beitreten, beobachten, schreiben.
 // Wer was darf, entscheiden die Sicherheitsregeln in database.rules.json. Vorlage: imposter-game.
 import { firebaseConfig } from "./firebase-config.js";
-import { MAX_PLAYERS } from "./game.js";
+import { HIGHEST_NUMBER, MAX_PLAYERS } from "./game.js";
 import { randomRoomCode } from "./invite.js";
 import {
   entryKey, numberKey, packEntry, packGame, roundKey, unpackDrawn, unpackMarks, unpackRoom,
@@ -233,13 +233,20 @@ export async function createSync({ temporary = false } = {}) {
       return update({ [`drawn/${code}/${roundKey(round)}/${numberKey(number)}`]: position });
     },
 
-    undoNumber(code, round, number) {
-      return update({ [`drawn/${code}/${roundKey(round)}/${numberKey(number)}`]: null });
+    /**
+     * Echte Steine: Niemand gibt die gezogene Zahl ein, darum sind gleich alle 90 zum Abdecken frei.
+     * Nur wer ruft. So reichen dieselben Sicherheitsregeln wie beim Ziehen durch die App.
+     */
+    releaseNumbers(code, round) {
+      const numbers = Array.from({ length: HIGHEST_NUMBER }, (_, i) => i + 1);
+      return update(Object.fromEntries(
+        numbers.map((number) => [`drawn/${code}/${roundKey(round)}/${numberKey(number)}`, number]),
+      ));
     },
 
-    /** Deckt eine gerufene Zahl auf den eigenen Karten ab. */
-    coverNumber(code, round, number) {
-      return update({ [`marks/${code}/${roundKey(round)}/${uid}/${numberKey(number)}`]: true });
+    /** Deckt eine Zahl auf den eigenen Karten ab. covered false nimmt das wieder zurueck. */
+    coverNumber(code, round, number, covered = true) {
+      return update({ [`marks/${code}/${roundKey(round)}/${uid}/${numberKey(number)}`]: covered || null });
     },
 
     /** Nur fuer Wegwerf-Nutzer aus den Tests: loescht den Nutzer und trennt die Verbindung. */

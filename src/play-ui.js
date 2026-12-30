@@ -3,7 +3,7 @@
 import { CARDS } from "./cards.js";
 import { HIGHEST_NUMBER } from "./game.js";
 import { formatAmount } from "./money.js";
-import { setRules, setText, showScreen } from "./ui.js";
+import { closeDialogs, setRules, setText, showScreen } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
 const FLASH_MS = 2500;
@@ -25,12 +25,11 @@ function animate(node, className) {
 }
 
 export function createPlayUi({
-  onLeave, onStartRound, onOpenLobby, onNext, onStone, onUndo, onTakeOver, onTap,
+  onLeave, onStartRound, onOpenLobby, onNext, onTakeOver, onTap,
 }) {
-  let shown = {}; // Was zuletzt zu sehen war: { key, playing, count, newsCount, last }
+  let shown = {}; // Was zuletzt zu sehen war: { key, playing, count, newsCount }
   let cells = []; // Alle Felder mit Zahl: { button, number }
   let rows = []; // Alle Reihen: { nodes, numbers }
-  let typed = "";
   let notice = null;
   let flashTimer = null;
 
@@ -38,35 +37,11 @@ export function createPlayUi({
   $("btn-again").addEventListener("click", onStartRound);
   $("btn-lobby").addEventListener("click", onOpenLobby);
   $("btn-next").addEventListener("click", onNext);
-  $("btn-undo").addEventListener("click", onUndo);
   $("btn-takeover").addEventListener("click", onTakeOver);
   $("play-cards").addEventListener("click", ({ target }) => {
     const button = target.closest("button");
     if (button) onTap(Number(button.textContent));
   });
-  $("stone-keys").addEventListener("click", ({ target }) => {
-    const { digit } = target.closest("button")?.dataset ?? {};
-    if (digit) type(`${typed.length < 2 ? typed : ""}${digit}`);
-  });
-  $("btn-stone").addEventListener("click", () => {
-    const number = Number(typed);
-    type("");
-    onStone(number);
-  });
-  $("btn-stone-clear").addEventListener("click", () => type(""));
-
-  function type(text) {
-    typed = text.replace(/^0/, "");
-    renderNumber(shown.last);
-  }
-
-  /** Auf der Puppe steht die letzte Zahl, beim Eintippen eines Steins das Getippte. */
-  function renderNumber(last) {
-    const number = $("play-number");
-    number.textContent = typed || (last ?? "");
-    number.classList.toggle("is-typed", Boolean(typed));
-    number.setAttribute("aria-label", typed ? `Eingetippt: ${typed}` : last ? `Gerufen: ${last}` : "Noch keine Zahl");
-  }
 
   function buildCards(hand) {
     cells = [];
@@ -98,30 +73,29 @@ export function createPlayUi({
   }
 
   function renderCall({
-    playing, isCaller, stones, drawn, callerName, canCall, canUndo, canTakeOver,
+    playing, isCaller, stones, drawn, callerName, canCall, canTakeOver,
   }) {
-    const typing = playing && isCaller && stones;
     const last = drawn.at(-1);
     $("play-call").hidden = !playing;
-    $("play-call").classList.toggle("is-typing", typing);
-    renderNumber(last);
+    $("play-call").classList.toggle("is-stones", stones);
+    $("play-number").hidden = stones;
+    $("play-number").textContent = last ?? "";
+    $("play-number").setAttribute("aria-label", last ? `Gerufen: ${last}` : "Noch keine Zahl");
     if (shown.count < drawn.length) animate($("play-number"), "is-new");
 
     $("btn-next").hidden = !isCaller || stones;
     $("btn-next").disabled = !canCall || drawn.length === HIGHEST_NUMBER;
-    $("stone-keys").hidden = !typing;
-    $("btn-stone").disabled = !canCall;
-    $("call-text").hidden = isCaller;
-    $("call-text").replaceChildren(element("b", null, `${callerName} ruft.`), ` ${drawn.length} von ${HIGHEST_NUMBER}`);
+    $("call-text").hidden = isCaller && !stones;
+    $("call-text").replaceChildren(...stones
+      ? [element("b", null, isCaller ? "Du ziehst" : `${callerName} zieht`)]
+      : [element("b", null, `${callerName} ruft.`), ` ${drawn.length} von ${HIGHEST_NUMBER}`]);
     $("play-last").replaceChildren(
       ...drawn.slice(-1 - SHOWN_LAST, -1).reverse().map((number) => element("li", null, String(number))),
     );
-    $("play-last").hidden = typing || drawn.length < 2;
+    $("play-last").hidden = drawn.length < 2;
 
     setText($("call-tip"), playing && drawn.length === HIGHEST_NUMBER
       ? "Alles gerufen. Schaut noch mal auf eure Karten." : null);
-    $("btn-undo").hidden = !canUndo;
-    $("btn-undo").textContent = `Vertippt? ${last} zurücknehmen`;
     $("btn-takeover").hidden = !canTakeOver;
     $("btn-takeover").textContent = `Für ${callerName} weiterrufen`;
   }
@@ -154,8 +128,7 @@ export function createPlayUi({
     show(state) {
       const { key, playing, round, pot, balance, currency, hand, near, news, newsCount, drawn, isHost } = state;
       if (shown.key !== key) {
-        shown = { key, playing, count: drawn.length, newsCount, last: drawn.at(-1) };
-        type("");
+        shown = { key, playing, count: drawn.length, newsCount };
         buildCards(hand);
         window.scrollTo(0, 0);
       }
@@ -168,14 +141,18 @@ export function createPlayUi({
       renderResult(state);
       renderCards(state);
       setText($("play-near"), near && `Karte ${near.cardId}: nur noch die ${near.number}`);
+      $("play-all-box").hidden = state.stones;
       $("play-all-title").textContent = `Alle gerufenen Zahlen (${drawn.length})`;
       $("play-all").textContent = [...drawn].sort((a, b) => a - b).join(" ");
 
       notice = state.notice;
       if (playing && shown.newsCount < newsCount) flash(news, NEWS_MS);
       else if (!flashTimer) setText($("play-toast"), notice);
-      if (shown.playing && !playing) window.scrollTo(0, 0);
-      shown = { key, playing, count: drawn.length, newsCount, last: drawn.at(-1) };
+      if (shown.playing && !playing) {
+        window.scrollTo(0, 0);
+        closeDialogs(); // Eine offene Frage wie "Mitte voll?" hat sich erledigt.
+      }
+      shown = { key, playing, count: drawn.length, newsCount };
       showScreen("play");
     },
 

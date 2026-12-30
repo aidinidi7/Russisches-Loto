@@ -205,10 +205,11 @@ button:disabled { opacity: 0.45; cursor: default; }
   padding: max(6px, env(safe-area-inset-top)) 16px 6px;
   background: var(--screen);
 }
-.call.is-typing { position: static; }
+/* Echte Steine: Es gibt keine Zahl anzuzeigen, nur wer zieht. */
+.call.is-stones { position: static; justify-content: center; padding-block: 0; font-size: 19px; }
+.call.is-stones .call-side { flex: none; }
 .call .emblem { --size: 92px; font-size: 32px; }
 .call .emblem.is-new { animation: pop 0.26s var(--ease); }
-.call .emblem.is-typed { opacity: 0.6; }
 @keyframes pop { from { transform: scale(0.9) translateY(-6px); opacity: 0; } }
 .call-side { flex: 1; display: grid; gap: 10px; }
 .last { display: flex; gap: 6px; }
@@ -221,12 +222,6 @@ button:disabled { opacity: 0.45; cursor: default; }
   background: var(--lift);
   font: 700 18px/1 var(--font-number);
 }
-.keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-.keys p { grid-column: 1 / -1; font-weight: 600; }
-.keys button { min-height: 46px; padding: 0; border-radius: 10px; background: var(--lift); font-size: 21px; font-weight: 700; }
-.keys #btn-stone-clear { grid-column: span 2; font-size: 16px; font-weight: 400; }
-.keys .primary { grid-column: span 3; background: var(--go); font-size: 18px; box-shadow: 0 3px 0 var(--go-edge); }
-#btn-undo { align-self: center; }
 
 .cards { display: grid; gap: 14px; }
 .card { container-type: inline-size; position: relative; background: var(--paper); color: var(--ink); }

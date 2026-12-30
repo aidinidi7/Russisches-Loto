@@ -10,6 +10,10 @@ export function showScreen(name) {
   document.body.dataset.screen = name;
   if (!changed) return;
   window.scrollTo(0, 0);
+  closeDialogs();
+}
+
+export function closeDialogs() {
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
 }
 
@@ -34,13 +38,24 @@ export function setRules(mode) {
   $("rules-dialog").querySelectorAll("dl").forEach((list) => { list.hidden = list.dataset.mode !== mode; });
 }
 
+/** So lange nimmt eine Rueckfrage noch nichts an. Der zweite Tipp eines Doppeltipps wuerde sie sonst beantworten. */
+const CONFIRM_GUARD_MS = 400;
+let confirmOpenedAt = 0;
+$("confirm-dialog").addEventListener("click", (event) => {
+  if (event.timeStamp - confirmOpenedAt > CONFIRM_GUARD_MS) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
+
 /** Rueckfrage. Liefert true, wenn bestaetigt wurde. */
-export function confirm({ title, text, confirmLabel }) {
+export function confirm({ title, text, confirmLabel, cancelLabel = "Abbrechen" }) {
   const dialog = $("confirm-dialog");
   $("confirm-title").textContent = title;
   setText($("confirm-text"), text);
   $("confirm-ok").textContent = confirmLabel;
+  $("confirm-cancel").textContent = cancelLabel;
   dialog.returnValue = "";
+  confirmOpenedAt = performance.now();
   dialog.showModal();
   return new Promise((resolve) => {
     dialog.addEventListener("close", () => resolve(dialog.returnValue === "ok"), { once: true });

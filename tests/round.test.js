@@ -2,7 +2,7 @@ import { CARDS } from "../src/cards.js";
 import { packEntry, packGame, unpackDrawn, unpackMarks, unpackRoom } from "../src/pack.js";
 import { createRng } from "../src/rng.js";
 import { DEFAULT_SETTINGS, lobbyState } from "../src/room.js";
-import { judge, nearMiss, startRound, takeOver } from "../src/round.js";
+import { canUncover, finishedBy, judge, nearMiss, startRound, takeOver, tapOrder } from "../src/round.js";
 import { topText, winList, winText } from "../src/texts.js";
 import { equal, ok, test } from "./harness.js";
 
@@ -22,7 +22,7 @@ function room({ settings = {}, cards, game = {} } = {}) {
 /** Laufende Runde mit festen Karten: a ruft, b hat Karte 1, c hat Karte 2. */
 const playing = (extra = {}) => ({
   phase: "playing", round: 3, mode: "rows", stake: 50, callerUid: "a", hands: { a: [4], b: [1], c: [2] },
-  tops: [], pot: 150, balances: { a: -50, b: -50, c: -50 }, names: NAMES, settledAt: 0, result: null, ...extra,
+  tops: [], pot: 150, balances: { a: -50, b: -50, c: -50 }, names: NAMES, result: null, ...extra,
 });
 
 test("Runde starten: Karten, Einsatz, Namen und Protokoll", () => {
@@ -102,10 +102,35 @@ test("Fast voll: nur nach eigenen Kreuzen, Mitte und unten zuerst", () => {
 test("Fast voll: obere Reihe, die schon gezählt hat, wird nicht noch einmal gemeldet", () => {
   equal(nearMiss(playing({ tops: [1] }), "b", new Set(row(1, 0).slice(1))), null);
 });
+test("Echte Steine: zuletzt getippte Zahl steht hinten", () => {
+  equal(tapOrder([], {}, { a: [3, 8] }), [3, 8]);
+  equal(tapOrder([3, 8], { a: [3, 8] }, { a: [3, 8], b: [3] }), [8, 3]);
+  equal(tapOrder([8, 3], { a: [3, 8], b: [3] }, { a: [3], b: [3] }), [3]);
+  equal(tapOrder([3], { a: [3] }, { b: [3] }), [3]);
+  equal(tapOrder([3], { a: [3] }, {}), []);
+});
+test("Echte Steine: auswerten, auch die Person, die zieht, muss tippen", () => {
+  equal(judge(playing(), row(4, 2), { b: [5] }, true), null);
+  equal(judge(playing(), row(4, 2), { a: row(4, 2) }, true).game.result.winners, ["a"]);
+});
+test("Echte Steine: Welche Reihe macht dieser Tipp voll?", () => {
+  const [last, ...rest] = row(1, 1);
+  equal(finishedBy(playing(), "b", new Set(rest), last), 1);
+  equal(finishedBy(playing(), "b", new Set(rest), rest[0]), null);
+  equal(finishedBy(playing(), "b", new Set(rest.slice(1)), last), null);
+  const all = [0, 1, 2].flatMap((index) => row(1, index));
+  equal(finishedBy(playing({ mode: "full" }), "b", new Set(all.slice(1)), all[0]), "full");
+  equal(finishedBy(playing({ tops: [1] }), "b", new Set(row(1, 0).slice(1)), row(1, 0)[0]), null);
+});
+test("Echte Steine: zurücknehmen geht, außer die obere Reihe hat schon gezählt", () => {
+  const [number] = row(1, 0);
+  equal([canUncover(playing(), "b", number), canUncover(playing({ tops: [1] }), "b", number)], [true, false]);
+  equal(canUncover(playing({ tops: [1] }), "b", row(1, 1)[0]), true);
+});
 test("Fast voll: bei ganzer Karte zählt nur die ganze Karte", () => {
   const all = [0, 1, 2].flatMap((index) => row(1, index));
   equal(nearMiss(playing({ mode: "full" }), "b", new Set(row(1, 1).slice(1))), null);
-  equal(nearMiss(playing({ mode: "full" }), "b", new Set(all.slice(1))), { cardId: 1, row: null, number: all[0] });
+  equal(nearMiss(playing({ mode: "full" }), "b", new Set(all.slice(1))), { cardId: 1, row: "full", number: all[0] });
 });
 
 test("Firebase-Form hin und zurück", () => {

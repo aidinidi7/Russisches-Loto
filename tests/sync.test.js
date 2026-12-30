@@ -2,7 +2,7 @@
 // Braucht Internet und veroeffentlichte Regeln. Raeumt Raum und Testnutzer am Ende wieder auf.
 import { CARDS } from "../src/cards.js";
 import { DEFAULT_SETTINGS, lobbyState, playerList } from "../src/room.js";
-import { judge, startRound, takeOver } from "../src/round.js";
+import { judge, startRound, takeOver, tapOrder } from "../src/round.js";
 import { createSync } from "../src/sync.js";
 import { equal, ok, rejects, report, test } from "./harness.js";
 
@@ -119,15 +119,13 @@ test("Runde starten: alle sehen dieselben Karten, festgelegt war Tom als Rufer",
   equal([seen.tom.settings.nextCaller, seen.tom.log.length], [undefined, 1]);
 });
 
-test("Rufen und Abdecken: nur wer dran ist, nur gerufene Zahlen, zurücknehmen geht", async () => {
+test("Rufen und Abdecken: nur wer dran ist, nur gerufene Zahlen", async () => {
   await rejects(ben.callNumber(code, 1, 5, 1), "denied");
   await rejects(ben.coverNumber(code, 1, 5), "denied");
   await tom.callNumber(code, 1, 5, 1);
   await ben.coverNumber(code, 1, 5);
   await until(() => rounds.host.marks[ben.uid]?.includes(5) && rounds.ben.marks[ben.uid].includes(5), "Kreuz");
   equal(rounds.tom.marks, { [tom.uid]: [] });
-  await tom.undoNumber(code, 1, 5);
-  await until(() => phones().every(([name]) => rounds[name].drawn.length === 0), "Zahl ist weg");
 });
 
 test("Ganze Karte: Runde bis zum Gewinn, Geld geht auf", async () => {
@@ -161,6 +159,26 @@ test("Reihen: oben legt nach, dann übernimmt der Host, unten holt den Topf", as
   }
   await until(() => seen.tom.game.phase === "over", "Runde ist vorbei");
   equal(sum(seen.tom.game), 0);
+});
+
+test("Echte Steine: wer zieht, gibt alle Zahlen frei, dann tippt jeder selbst", async () => {
+  await host.setSettings(code, { draw: "stones", nextCaller: tom.uid });
+  await begin([host.uid, ben.uid, tom.uid]);
+  await rejects(ben.releaseNumbers(code, 3), "denied");
+  await tom.releaseNumbers(code, 3);
+  await until(() => phones().every(([name]) => rounds[name].drawn.length === 90), "alle Zahlen frei");
+
+  await ben.coverNumber(code, 3, 90);
+  await until(() => rounds.host.marks[ben.uid]?.includes(90), "Kreuz");
+  await ben.coverNumber(code, 3, 90, false);
+  await until(() => !rounds.host.marks[ben.uid]?.includes(90), "Kreuz ist wieder weg");
+
+  await Promise.all(rowOf(tom.uid, 2).map((number) => tom.coverNumber(code, 3, number)));
+  await until(() => rounds.host.marks[tom.uid]?.length === 5, "Toms untere Reihe");
+  await save(judge(seen.host.game, tapOrder([], {}, rounds.host.marks), rounds.host.marks, true));
+  await until(() => seen.tom.game.phase === "over", "Runde ist vorbei");
+  equal([seen.tom.game.result.winners, sum(seen.tom.game)], [[tom.uid], 0]);
+  await rejects(ben.coverNumber(code, 3, 89), "denied");
 });
 
 test("Zurück zur Lobby: Topf und Stände bleiben", async () => {

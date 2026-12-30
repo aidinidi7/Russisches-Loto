@@ -37,7 +37,7 @@ Vom Nutzer entschieden. Oben, Mitte und unten meinen immer den **Platz auf der K
 - **Modus "Ganze Karte":** Wer zuerst eine Karte komplett voll hat, gewinnt den ganzen Topf. Dafür gibt es einen eigenen, höheren Einsatz.
 - Karten werden zufällig verteilt, keine kommt doppelt vor. Mehrere Karten pro Person sind möglich.
 - Jeder deckt selbst ab. Wer eine Zahl übersieht, hat Pech, bis er sie antippt.
-- Pro Runde ruft eine Person. Die Zahlen zieht die App, oder man zieht echte Steine und tippt die Zahl ein.
+- Pro Runde ruft eine Person. Die Zahlen zieht die App, oder jemand zieht echte Steine. Dann gibt niemand etwas ein: Jeder tippt die Zahl auf den eigenen Karten an, auch wer zieht (Entscheidung des Nutzers vom 30.12.2026).
 
 Claudes Annahmen, dem Nutzer vorgelegt und ohne Einwand:
 
@@ -65,7 +65,8 @@ Der Nutzer hat "Firebase-Webseite wie unser Imposter" entschieden. Ansatz 1 inne
 - **Start:** Raum hosten oder per Link beziehungsweise vierstelligem Code beitreten. Die App merkt sich den Namen.
 - **Lobby:** Spielerliste. Der Host sieht Einsatz, Modus, Ziehart, Karten pro Person, Euro oder Spielgeld. 2 bis 10 Personen, höchstens 6 Karten pro Person und nie mehr, als es Karten gibt.
 - **Runde:** Topf, eigener Stand, letzte Zahl groß, eigene Karten untereinander. Einmal tippen deckt die Zahl auf allen eigenen Karten ab. Wer eine nicht gerufene Zahl antippt, bekommt einen Hinweis.
-- **Rufen:** Knopf "Nächste Zahl" oder Zahlenfeld für echte Steine, darunter die eigenen Karten. Die letzte Zahl lässt sich zurücknehmen, solange sie keine Reihe vollgemacht hat.
+- **Rufen:** Knopf "Nächste Zahl", darunter die eigenen Karten.
+- **Echte Steine:** Oben steht nur, wer zieht. Noch einmal tippen nimmt eine Zahl zurück. Die App kennt die gezogene Zahl nicht und kann nicht prüfen, ob ein Tipp stimmt. Darum fragt sie bei der letzten Zahl einer Reihe kurz nach ("Mitte voll?"), bevor Geld fließt. Wem dann nur noch dieselbe Zahl fehlt, der zählt mit.
 - **Regeln:** nur hinter dem "?" oben rechts, in Lobby und Runde. Antippen zeigt drei kurze Zeilen.
 - **Rundenende:** nur wer wie viel gewonnen hat und womit ("Mitte voll"). Der Host startet die nächste Runde.
 - **Kasse:** Stand aller, Verlauf, möglichst wenige Überweisungen, Knopf zum Kopieren für WhatsApp. Bei Spielgeld entfällt die Abrechnung.
@@ -91,7 +92,7 @@ rooms/{code}
   cards/{uid}: Kartenzahl, falls anders als settings.cards
   game: { phase, round, mode, stake, callerUid, autoCover, pot, balances, names, hands, tops, settledAt, result }
   log/{schluessel}: { type, round, uids, each, pot }
-drawn/{code}/r{round}/n{zahl}: Position in der Reihenfolge
+drawn/{code}/r{round}/n{zahl}: Position in der Reihenfolge (bei echten Steinen gleich am Anfang alle 90, damit jede Zahl abgedeckt werden kann)
 marks/{code}/r{round}/{uid}/n{zahl}: true
 ```
 

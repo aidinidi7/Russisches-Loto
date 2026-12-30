@@ -146,33 +146,17 @@
         <div id="play-number" class="emblem" role="img"></div>
         <div class="call-side">
           <button id="btn-next" type="button" class="primary">Nächste Zahl</button>
-          <div id="stone-keys" class="keys" hidden>
-            <p>Welcher Stein?</p>
-            <button type="button" data-digit="1">1</button>
-            <button type="button" data-digit="2">2</button>
-            <button type="button" data-digit="3">3</button>
-            <button type="button" data-digit="4">4</button>
-            <button type="button" data-digit="5">5</button>
-            <button type="button" data-digit="6">6</button>
-            <button type="button" data-digit="7">7</button>
-            <button type="button" data-digit="8">8</button>
-            <button type="button" data-digit="9">9</button>
-            <button type="button" data-digit="0">0</button>
-            <button id="btn-stone-clear" type="button">Löschen</button>
-            <button id="btn-stone" type="button" class="primary">Rufen</button>
-          </div>
           <p id="call-text"></p>
           <ul id="play-last" class="last" aria-label="Davor gerufen"></ul>
         </div>
       </section>
       <p id="call-tip" class="soft tip-center" hidden></p>
-      <button id="btn-undo" type="button" class="plain" hidden></button>
       <button id="btn-takeover" type="button" class="secondary" hidden></button>
 
       <div id="play-cards" class="cards"></div>
       <p id="play-watching" class="soft tip-center" hidden>Nächste Runde bist du dabei.</p>
       <p id="play-near" class="tip-center" hidden></p>
-      <details class="soft">
+      <details id="play-all-box" class="soft">
         <summary id="play-all-title"></summary>
         <p id="play-all"></p>
       </details>
@@ -216,7 +200,7 @@
       <p id="confirm-text"></p>
       <div class="dialog-actions">
         <button id="confirm-ok" class="primary" value="ok"></button>
-        <button class="secondary" value="cancel">Abbrechen</button>
+        <button id="confirm-cancel" class="secondary" value="cancel"></button>
       </div>
     </form>
   </dialog>

@@ -1,17 +1,23 @@
 // Die laufende Runde: Zahlen und Kreuze beobachten, rufen, abdecken. Auf dem Handy des Hosts
 // wird hier auch ausgewertet. Was angezeigt wird, baut play-ui.js.
-import { canUndo, coveredNumbers, drawNumber, HIGHEST_NUMBER, isValidStone } from "./game.js";
-import { judge, nearMiss, takeOver } from "./round.js";
+import { coveredNumbers, drawNumber } from "./game.js";
+import { canUncover, finishedBy, judge, nearMiss, takeOver, tapOrder } from "./round.js";
 import { createPlayUi } from "./play-ui.js";
 import { topText, winList } from "./texts.js";
+import { confirm } from "./ui.js";
 import { keepAwake } from "./wakelock.js";
 
 /** Nach jeder Zahl ist der Knopf kurz gesperrt, damit ein Doppeltipp nicht zwei Zahlen ruft. */
 const CALL_PAUSE_MS = 1000;
+/** Echte Steine: Noch einmal tippen nimmt zurueck. Ein Doppeltipp soll das nicht. */
+const DOUBLE_TAP_MS = 700;
+
+const GOALS = { 0: "Oben voll?", 1: "Mitte voll?", 2: "Unten voll?", full: "Ganze Karte voll?" };
 
 /** write(send) schickt eine Aenderung ab und kuemmert sich um Fehler. */
 export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
-  // Die Runde, die gerade zu sehen ist: { key, session, drawn, marks, loaded, paused, stop }
+  // Die Runde, die gerade zu sehen ist: { key, session, drawn, marks, taps, lastTap, loaded, released, paused, stop }
+  // taps: bei echten Steinen die getippten Zahlen aller Personen, nur auf dem Handy des Hosts vollstaendig.
   let live = null;
 
   const ui = createPlayUi({
@@ -19,8 +25,6 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
     onStartRound,
     onOpenLobby,
     onNext: () => call(drawNumber(live.drawn)),
-    onStone: callStone,
-    onUndo: undo,
     onTakeOver: takeOverCall,
     onTap: tap,
   });
@@ -28,11 +32,14 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
   function start(session, key) {
     stop();
     const { sync, code, room } = session;
-    const current = { key, session, drawn: [], marks: {}, loaded: false, paused: false, stop: null };
+    const current = {
+      key, session, drawn: [], marks: {}, taps: [], lastTap: null, loaded: false, released: false, paused: false, stop: null,
+    };
     live = current;
     current.stop = sync.watchRound(code, room.game.round, { all: room.hostUid === sync.uid }, (data) => {
       if (live !== current) return;
-      Object.assign(current, data, { loaded: true });
+      Object.assign(current, data, { taps: tapOrder(current.taps, current.marks, data.marks), loaded: true });
+      release();
       settle();
       render();
     });
@@ -44,11 +51,22 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
     keepAwake(false);
   }
 
+  const withStones = () => live.session.room.settings.draw === "stones";
+
+  /** Echte Steine: Das Handy, das dran ist, gibt am Anfang alle Zahlen zum Abdecken frei. */
+  function release() {
+    const { session: { sync, room: { game } }, drawn, loaded, released } = live;
+    const isMine = withStones() && game.phase === "playing" && game.callerUid === sync.uid;
+    if (!isMine || !loaded || released || drawn.length) return;
+    live.released = true; // Nur einmal versuchen: Nach einer Ablehnung kaeme sonst sofort der naechste Versuch.
+    write((_, code) => sync.releaseNumbers(code, game.round));
+  }
+
   /** Nur auf dem Handy des Hosts: Hat jemand eine Reihe voll? Dann Topf und Staende aendern. */
   function settle() {
-    const { session: { sync, room }, drawn, marks } = live;
+    const { session: { sync, room }, drawn, marks, taps } = live;
     if (room.hostUid !== sync.uid) return;
-    const verdict = judge(room.game, drawn, marks);
+    const verdict = judge(room.game, withStones() ? taps : drawn, marks, withStones());
     if (verdict) write((_, code) => sync.saveGame(code, { ...verdict, logSize: room.log.length }));
   }
 
@@ -77,25 +95,10 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
     write((sync, code) => sync.callNumber(code, round, number, position));
   }
 
-  function callStone(number) {
-    if (!canCall()) return;
-    if (!isValidStone(number, live.drawn)) {
-      ui.flash(live.drawn.includes(number)
-        ? `Die ${number} war schon dran.`
-        : `Tippe eine Zahl von 1 bis ${HIGHEST_NUMBER}.`);
-      return;
-    }
-    call(number);
-  }
-
-  function undo() {
-    const { drawn, session: { room: { game } } } = live;
-    if (canUndo(game, drawn)) write((sync, code) => sync.undoNumber(code, game.round, drawn.at(-1)));
-  }
-
   function takeOverCall() {
     const { room, sync } = live.session;
     write((_, code) => sync.saveGame(code, { ...takeOver(room, sync.uid), entries: [], logSize: room.log.length }));
+    release();
     // Wer ruft, deckt automatisch ab. Das kann eine Reihe vollmachen.
     settle();
     render();
@@ -103,12 +106,45 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
 
   function tap(number) {
     const { drawn, marks, loaded, session: { sync, room: { game } } } = live;
-    if (!loaded || game.phase !== "playing" || coveredNumbers(game, sync.uid, drawn, marks).has(number)) return;
-    if (!drawn.includes(number)) {
-      ui.flash(`Die ${number} wurde noch nicht gerufen.`, number);
+    if (!loaded || game.phase !== "playing") return;
+    const covered = coveredNumbers(game, sync.uid, drawn, marks, withStones());
+    if (withStones()) {
+      tapStone(number, covered);
+    } else if (!covered.has(number)) {
+      if (drawn.includes(number)) cover(number);
+      else ui.flash(`Die ${number} wurde noch nicht gerufen.`, number);
+    }
+  }
+
+  function cover(number, covered = true) {
+    const { round } = live.session.room.game;
+    write((sync, code) => sync.coverNumber(code, round, number, covered));
+  }
+
+  /** Echte Steine: Ob die Zahl gezogen wurde, weiss nur der Tisch. Bevor ein Tipp Geld bewegt, wird gefragt. */
+  async function tapStone(number, covered) {
+    const current = live;
+    const { drawn, lastTap, session: { sync, room: { game } } } = current;
+    if (!drawn.length) return;
+    const isDouble = lastTap?.number === number && Date.now() - lastTap.at < DOUBLE_TAP_MS;
+    current.lastTap = { number, at: Date.now() };
+    if (isDouble) return;
+    if (covered.has(number)) {
+      if (canUncover(game, sync.uid, number)) cover(number, false);
       return;
     }
-    write((_, code) => sync.coverNumber(code, game.round, number));
+    const goal = finishedBy(game, sync.uid, covered, number);
+    if (goal === null) {
+      cover(number);
+      return;
+    }
+    // Ohne den Host wertet niemand aus. Spaeter waere nicht mehr klar, wer zuerst voll hatte.
+    if (blocker()) {
+      ui.flash(blocker());
+      return;
+    }
+    const confirmed = await confirm({ title: GOALS[goal], confirmLabel: "Ja", cancelLabel: "Vertippt" });
+    if (confirmed && live === current && current.session.room.game.phase === "playing") cover(number);
   }
 
   function render() {
@@ -119,7 +155,8 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
     const isCaller = game.callerUid === uid;
     const playing = game.phase === "playing";
     const hand = game.hands[uid] ?? [];
-    const covered = coveredNumbers(game, uid, drawn, marks);
+    const stones = withStones();
+    const covered = coveredNumbers(game, uid, drawn, marks, stones);
     const context = {
       me: uid,
       currency: settings.currency,
@@ -129,7 +166,9 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
     const entries = log.filter(({ round }) => round === game.round);
     const tops = entries.filter(({ type }) => type === "top");
     const blocked = playing ? blocker() : null;
-    const callerAway = playing && !isCaller && !players[game.callerUid]?.online;
+    // Bei echten Steinen wird das Handy, das dran ist, nur ganz am Anfang gebraucht.
+    const callerNeeded = playing && !isCaller && !(stones && drawn.length);
+    const callerAway = callerNeeded && !players[game.callerUid]?.online;
 
     keepAwake(true);
     ui.show({
@@ -144,11 +183,10 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
       currency: settings.currency,
       hand,
       covered,
-      drawn,
+      drawn: stones ? [] : drawn,
       callerName: game.names[game.callerUid],
-      stones: settings.draw === "stones",
+      stones,
       canCall: playing && isCaller && canCall(),
-      canUndo: isCaller && settings.draw === "stones" && canUndo(game, drawn),
       canTakeOver: isHost && callerAway && !blocked,
       news: tops.length ? topText(tops.at(-1), context) : null,
       newsCount: tops.length,

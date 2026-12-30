@@ -42,7 +42,7 @@ export function createGame({ round, roster, callerUid, mode, stake, pot, balance
 
   const deck = shuffle(CARD_IDS, rand);
   const hands = Object.fromEntries(roster.map(({ uid, cards }) => [uid, deck.splice(0, cards).sort((a, b) => a - b)]));
-  const game = { round, mode, stake, callerUid, hands, tops: [], pot, balances: { ...balances }, settledAt: 0, result: null };
+  const game = { round, mode, stake, callerUid, hands, tops: [], pot, balances: { ...balances }, result: null };
   collectStakes(game, Object.keys(hands));
   return game;
 }
@@ -64,8 +64,12 @@ function payOut(game, winners, amount) {
   return each;
 }
 
-/** Abgedeckte Zahlen einer Person. Wer ruft, muss nicht tippen. Nicht gerufene Zahlen zaehlen nie. */
-export function coveredNumbers(game, uid, drawn, marks) {
+/**
+ * Abgedeckte Zahlen einer Person. Nicht gerufene Zahlen zaehlen nie. Wer ruft, muss nicht tippen,
+ * ausser bei echten Steinen (stones): Da kennt die App die gezogene Zahl nicht.
+ */
+export function coveredNumbers(game, uid, drawn, marks, stones = false) {
+  if (stones) return new Set(marks?.[uid] ?? []);
   if (uid === game.callerUid || game.autoCover?.includes(uid)) return new Set(drawn);
   const own = new Set(marks?.[uid] ?? []);
   return new Set(drawn.filter((n) => own.has(n)));
@@ -81,14 +85,15 @@ const isCardFull = (cardId, covered) => [TOP, MIDDLE, BOTTOM].every((row) => isR
 /**
  * Berechnet aus gerufenen Zahlen und Markierungen den naechsten Stand.
  * Mehrfaches Auswerten mit denselben Daten aendert nichts, dann kommt dasselbe game-Objekt zurueck.
+ * Bei echten Steinen (stones) sind drawn die getippten Zahlen, die zuletzt getippte hinten (tapOrder).
  */
-export function evaluate(game, drawn = [], marks = {}) {
+export function evaluate(game, drawn = [], marks = {}, stones = false) {
   if (game.result) return { game, events: [] };
 
   const uids = Object.keys(game.hands);
   const next = { ...game, balances: { ...game.balances }, tops: [...(game.tops ?? [])], result: null };
   const events = [];
-  const covered = Object.fromEntries(uids.map((uid) => [uid, coveredNumbers(game, uid, drawn, marks)]));
+  const covered = Object.fromEntries(uids.map((uid) => [uid, coveredNumbers(game, uid, drawn, marks, stones)]));
   const withCurrent = (uid) => new Set([...covered[uid], ...drawn.slice(-1)]);
 
   const reached = (uid, numbers, isDone) => game.hands[uid].some((id) => isDone(id, numbers));
@@ -128,7 +133,6 @@ export function evaluate(game, drawn = [], marks = {}) {
   }
 
   if (!events.length) return { game, events };
-  next.settledAt = drawn.length;
   assertBalanced(next.pot, next.balances);
   return { game: next, events };
 }
@@ -137,14 +141,4 @@ export function evaluate(game, drawn = [], marks = {}) {
 export function drawNumber(drawn, rand = Math.random) {
   const left = Array.from({ length: HIGHEST_NUMBER }, (_, i) => i + 1).filter((n) => !drawn.includes(n));
   return left.length ? left[randomInt(rand, left.length)] : null;
-}
-
-/** Darf diese Zahl als echter Stein eingetippt werden? */
-export function isValidStone(n, drawn) {
-  return Number.isInteger(n) && n >= 1 && n <= HIGHEST_NUMBER && !drawn.includes(n);
-}
-
-/** Die letzte Zahl laesst sich zuruecknehmen, solange sie kein Geld bewegt hat. */
-export function canUndo(game, drawn) {
-  return !game.result && drawn.length > (game.settledAt ?? 0);
 }
