@@ -1,0 +1,53 @@
+// Gemeinsames fuer die Screens: Screen wechseln, Dialoge, Plus-Minus-Regler.
+const $ = (id) => document.getElementById(id);
+
+/** Zeigt genau einen Screen: "home", "join" oder "lobby". */
+export function showScreen(name) {
+  const changed = $(`screen-${name}`).hidden;
+  document.querySelectorAll(".screen").forEach((screen) => {
+    screen.hidden = screen.id !== `screen-${name}`;
+  });
+  document.body.dataset.screen = name;
+  if (!changed) return;
+  window.scrollTo(0, 0);
+  document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+}
+
+export function setText(element, text) {
+  element.textContent = text ?? "";
+  element.hidden = !text;
+}
+
+document.querySelectorAll("dialog").forEach((dialog) => {
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close(""); // Daneben getippt
+  });
+});
+
+/** Rueckfrage. Liefert true, wenn bestaetigt wurde. */
+export function confirm({ title, text, confirmLabel }) {
+  const dialog = $("confirm-dialog");
+  $("confirm-title").textContent = title;
+  setText($("confirm-text"), text);
+  $("confirm-ok").textContent = confirmLabel;
+  dialog.returnValue = "";
+  dialog.showModal();
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => resolve(dialog.returnValue === "ok"), { once: true });
+  });
+}
+
+/** Regler mit Minus und Plus. onStep bekommt -1 oder 1. */
+export function createStepper(root, onStep) {
+  const [less, more] = root.querySelectorAll("button");
+  const output = root.querySelector("output");
+  less.addEventListener("click", () => onStep(-1));
+  more.addEventListener("click", () => onStep(1));
+  return {
+    set({ text, canLess, canMore }) {
+      output.textContent = text;
+      less.disabled = !canLess;
+      more.disabled = !canMore;
+    },
+  };
+}

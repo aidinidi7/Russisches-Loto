@@ -146,7 +146,7 @@ Nach jedem Schritt gibt es Feedback vom Nutzer.
 
 1. Spiellogik mit Tests (fertig)
 2. Firebase-Projekt einrichten, Regeln einspielen (fertig)
-3. Beitreten und Lobby
+3. Beitreten und Lobby (fertig)
 4. Runde: rufen, abdecken, Topf
 5. Kasse, Einstellungen, Abend beenden
 6. Design einbauen, Probeabend, Repo öffentlich machen

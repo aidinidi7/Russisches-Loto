@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b7d81">
+  <!-- Der Name des Spiels steht nur hier. Startseite und Einladung uebernehmen ihn. -->
+  <title>Familien-Loto</title>
+  <link rel="icon" href="theme/doll-1.svg">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&amp;family=Lobster&amp;family=Rubik:wght@700&amp;display=swap">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body data-screen="home">
+
+  <main id="screen-home" class="screen home" hidden>
+    <div class="home-hero">
+      <div class="family" aria-hidden="true">
+        <span class="emblem" data-tone="2">24</span>
+        <span class="emblem">90</span>
+        <span class="emblem" data-tone="1">7</span>
+      </div>
+      <h1 id="home-title"></h1>
+    </div>
+    <p id="home-notice" class="notice" role="status" hidden></p>
+    <div class="menu">
+      <button id="btn-host" type="button" class="primary">Raum hosten</button>
+      <button id="btn-join" type="button" class="secondary">Raum beitreten</button>
+    </div>
+  </main>
+
+  <main id="screen-join" class="screen join" hidden>
+    <div><button id="btn-join-back" type="button" class="plain">Zurück</button></div>
+    <form id="join-form" novalidate>
+      <h1 id="join-title" class="title"></h1>
+      <label id="join-code-field" class="field">Raumcode
+        <input id="join-code" class="input code" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="4827">
+      </label>
+      <label class="field">Dein Name
+        <input id="join-name" class="input" type="text" autocomplete="given-name" autocapitalize="words"
+               spellcheck="false" maxlength="16" enterkeyhint="go">
+      </label>
+      <p id="join-error" class="error" role="alert" hidden></p>
+      <button id="join-submit" type="submit" class="primary"></button>
+    </form>
+  </main>
+
+  <main id="screen-lobby" class="screen lobby" hidden>
+    <header class="band">
+      <button id="btn-leave" type="button" class="plain"></button>
+      <div class="band-row">
+        <div>Raumcode <strong id="lobby-code" class="room-code"></strong></div>
+        <button id="btn-share" type="button" class="primary">Link teilen</button>
+      </div>
+      <p id="share-info" class="share-info" role="status" hidden></p>
+    </header>
+
+    <div class="lobby-main">
+      <section>
+        <div class="block-head">
+          <h2>Wer spielt mit?</h2>
+          <span id="lobby-count" class="soft"></span>
+        </div>
+        <ul id="lobby-players" class="sheet-of-paper"></ul>
+        <p id="lobby-tip" class="soft tip" hidden>Tippe auf eine Person, um ihre Karten zu ändern.</p>
+      </section>
+
+      <section>
+        <div class="block-head"><h2>So spielen wir</h2></div>
+        <form id="lobby-settings" class="sheet-of-paper" hidden>
+          <fieldset class="choice" data-key="mode">
+            <legend>Gewonnen wird mit</legend>
+            <div>
+              <label><input type="radio" name="mode" value="rows"><span>Reihen</span></label>
+              <label><input type="radio" name="mode" value="full"><span>Ganze Karte</span></label>
+            </div>
+            <p id="mode-text"></p>
+          </fieldset>
+          <div class="setting">
+            <span>Einsatz <small>je Karte</small></span>
+            <div id="step-stake" class="stepper">
+              <button type="button" aria-label="Einsatz kleiner">&minus;</button>
+              <output></output>
+              <button type="button" aria-label="Einsatz größer">+</button>
+            </div>
+          </div>
+          <div class="setting">
+            <span>Karten <small>pro Person</small></span>
+            <div id="step-cards" class="stepper">
+              <button type="button" aria-label="Weniger Karten pro Person">&minus;</button>
+              <output></output>
+              <button type="button" aria-label="Mehr Karten pro Person">+</button>
+            </div>
+          </div>
+          <fieldset class="choice" data-key="draw">
+            <legend>Zahlen ziehen</legend>
+            <div>
+              <label><input type="radio" name="draw" value="app"><span>Die App</span></label>
+              <label><input type="radio" name="draw" value="stones"><span>Echte Steine</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="choice" data-key="currency">
+            <legend>Gespielt wird um</legend>
+            <div>
+              <label><input type="radio" name="currency" value="euro"><span>Euro</span></label>
+              <label><input type="radio" name="currency" value="play"><span>Spielgeld</span></label>
+            </div>
+          </fieldset>
+        </form>
+        <dl id="lobby-summary" class="sheet-of-paper" hidden></dl>
+      </section>
+    </div>
+
+    <footer class="lobby-foot"><p id="lobby-status" role="status"></p></footer>
+  </main>
+
+  <dialog id="player-dialog" aria-labelledby="player-title">
+    <form method="dialog">
+      <h2 id="player-title"></h2>
+      <div class="setting">
+        <span>Karten</span>
+        <div id="step-player" class="stepper">
+          <button type="button" aria-label="Weniger Karten">&minus;</button>
+          <output></output>
+          <button type="button" aria-label="Mehr Karten">+</button>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button id="btn-caller" type="button" class="secondary"></button>
+        <button id="btn-remove" type="button" class="secondary">Aus dem Raum entfernen</button>
+        <button class="primary">Fertig</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button id="confirm-ok" class="primary" value="ok"></button>
+        <button class="secondary" value="cancel">Abbrechen</button>
+      </div>
+    </form>
+  </dialog>
+
+</body>
+</html>

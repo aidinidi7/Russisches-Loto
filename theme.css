@@ -1,0 +1,58 @@
+/* Aussehen: Farben, Schriften und Zierbilder. Der Aufbau der Seiten steht in style.css.
+   Standard ist Matrjoschka in Mint. Gschel kommt als zweites Design dazu, Vorlage: vorschau/index.html. */
+:root {
+  color-scheme: light;
+
+  /* Kraeftige Flaeche: Startseite und Kopf */
+  --bg: #0b7d81;
+  --on-bg: #fff;
+
+  /* Heller Grund mit Text */
+  --screen: #e4f4f1;
+  --lift: #c9e8e3;
+  --on: #3a1148;
+  --soft: #4d4a66;
+
+  /* Papier: Listen, Einstellungen, Dialoge */
+  --paper: #fffdfb;
+  --ink: #3a1148;
+  --dim: #6c4f78;
+  --rule: #f3dfe9;
+  --chip: #fde6ef;
+  --rim: #0b7d81;
+  --rim-shadow: #a9d5cf;
+
+  --go: #d3156a;
+  --go-ink: #fff;
+  --go-edge: #8a0b45;
+  --error: #b3243f;
+
+  --radius: 20px;
+  --font: "Golos Text", system-ui, sans-serif;
+  --font-head: Lobster, "Golos Text", cursive;
+  --font-number: Rubik, system-ui, sans-serif;
+}
+
+/* Puppe. data-tone waehlt die Farbe, die Zahl darin steht auf der Schuerze. */
+.emblem {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size);
+  aspect-ratio: 98 / 120;
+  padding-top: calc(var(--size) * 0.47);
+  background: url("theme/doll-1.svg") center / contain no-repeat;
+  color: var(--ink);
+  font: 700 calc(var(--size) * 0.27) / 1 var(--font-number);
+}
+.emblem[data-tone="1"] { background-image: url("theme/doll-2.svg"); }
+.emblem[data-tone="2"] { background-image: url("theme/doll-3.svg"); }
+
+/* Bogenkante unter dem Kopf der Lobby, wie der Saum eines Kopftuchs */
+.band::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 11px;
+  background: radial-gradient(circle at 50% 0, var(--bg) 0 10px, transparent 10.6px) center top / 22px 11px repeat-x;
+}

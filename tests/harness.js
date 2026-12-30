@@ -36,6 +36,18 @@ export function throws(run, code) {
   throw new Error(`erwartet Fehler "${code}", bekommen ${JSON.stringify(result)}`);
 }
 
+/** Wie throws, fuer ein Promise. */
+export async function rejects(promise, code) {
+  let result;
+  try {
+    result = await promise;
+  } catch (error) {
+    equal(error.code, code);
+    return;
+  }
+  throw new Error(`erwartet Fehler "${code}", bekommen ${JSON.stringify(result)}`);
+}
+
 /** Fuehrt alle Tests aus und zeigt die Ergebnisse. Wird von run.js einmal aufgerufen. */
 export async function report() {
   const results = [];
