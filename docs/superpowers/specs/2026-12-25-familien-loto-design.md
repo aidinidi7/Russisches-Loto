@@ -128,7 +128,7 @@ marks/{code}/r{round}/{uid}/n{zahl}: true
 Das Spiel bekommt **von Anfang an ein russisches Aussehen**. Der Nutzer hat aus sechs Entwürfen gewählt:
 
 - **Matrjoschka** ist der Standard: Die gerufene Zahl steht auf der Schürze der Puppe, abgedeckt wird mit kleinen Püppchen. Der Hintergrund ist Mint (das erste, grelle Gelb gefiel nicht).
-- **Gschel** bleibt als zweites Design: blau-weißes Porzellan mit Pinselblumen. Jeder stellt das Design auf seinem Handy selbst um.
+- **Gschel** bleibt als zweites Design: blau-weißes Porzellan mit Pinselblumen. Jeder stellt das Design auf seinem Handy selbst um, mit den zwei Bildern auf der Startseite und in der Lobby (`src/theme.js`). Die Wahl bleibt auf dem Handy gespeichert.
 
 Vorlage für beide ist `vorschau/index.html`. Alle Farben, Schriften, Rahmen und Zierbilder stehen nur in `theme.css`, der Name des Spiels an einer einzigen Stelle. So lässt sich das Aussehen später ohne Umbau tauschen.
 
@@ -156,5 +156,5 @@ Nach jedem Schritt gibt es Feedback vom Nutzer.
 2. Firebase-Projekt einrichten, Regeln einspielen (fertig)
 3. Beitreten und Lobby (fertig)
 4. Runde: rufen, abdecken, Topf (fertig)
-5. Kasse, Abend beenden (fertig). Die Einstellungen des Hosts gab es schon in der Lobby, die Wahl des Designs kommt mit Schritt 6.
-6. Design einbauen, Probeabend, Repo öffentlich machen
+5. Kasse, Abend beenden (fertig). Die Einstellungen des Hosts gab es schon in der Lobby, die Wahl des Designs kam mit Schritt 6.
+6. Design einbauen (fertig), Schriften lokal ablegen, Probeabend, Repo öffentlich machen

@@ -1,6 +1,8 @@
-/* Aussehen: Farben, Schriften und Zierbilder. Der Aufbau der Seiten steht in style.css.
-   Standard ist Matrjoschka in Mint. Gschel kommt als zweites Design dazu, Vorlage: vorschau/index.html. */
-:root {
+/* Aussehen: Farben, Schriften und Zierbilder beider Designs. Der Aufbau der Seiten steht in style.css.
+   data-theme am html-Element waehlt das Design, umgeschaltet wird in src/theme.js. */
+
+/* ---------- Matrjoschka ---------- */
+[data-theme="matrjoschka"] {
   color-scheme: light;
 
   /* Kraeftige Flaeche: Startseite und Kopf */
@@ -26,15 +28,17 @@
   --go-ink: #fff;
   --go-edge: #8a0b45;
   --error: #b3243f;
+  --shade: 30 8 40; /* Abdunkeln hinter Fenstern, als Rot Gruen Blau */
 
   --radius: 20px;
   --font: "Golos Text", system-ui, sans-serif;
   --font-head: Lobster, "Golos Text", cursive;
+  --head-scale: 1;
   --font-number: Rubik, system-ui, sans-serif;
 }
 
 /* Puppe. data-tone waehlt die Farbe, die Zahl darin steht auf der Schuerze. */
-.emblem {
+[data-theme="matrjoschka"] .emblem {
   display: inline-grid;
   place-items: center;
   flex: none;
@@ -45,11 +49,11 @@
   color: var(--ink);
   font: 700 calc(var(--size) * 0.27) / 1 var(--font-number);
 }
-.emblem[data-tone="1"] { background-image: url("theme/doll-2.svg"); }
-.emblem[data-tone="2"] { background-image: url("theme/doll-3.svg"); }
+[data-theme="matrjoschka"] .emblem[data-tone="1"] { background-image: url("theme/doll-2.svg"); }
+[data-theme="matrjoschka"] .emblem[data-tone="2"] { background-image: url("theme/doll-3.svg"); }
 
 /* Bogenkante unter dem Kopf der Lobby, wie der Saum eines Kopftuchs */
-.band::after {
+[data-theme="matrjoschka"] .band::after {
   content: "";
   position: absolute;
   inset: 100% 0 auto;
@@ -58,13 +62,13 @@
 }
 
 /* Karte: runder Rand mit Schatten, leere Felder mit Punkt, abgedeckt wird mit einem Pueppchen */
-.card { padding: 9px 9px 25px; border-radius: 20px; box-shadow: inset 0 0 0 3px var(--rim), 0 4px 0 var(--rim-shadow); }
-.card-id { bottom: 8px; left: 16px; }
-.grid button { border-radius: 10px; background: #fdeef4; }
-.grid div { background: radial-gradient(circle, #bfe3e2 0 3px, transparent 3.6px); }
-.grid .is-full { border-radius: 10px; background: #ffe48a; }
-.grid [aria-pressed="true"] { padding-top: 7px; color: #fff; font-size: clamp(16px, 5.2cqw, 28px); }
-.grid [aria-pressed="true"]::before {
+[data-theme="matrjoschka"] .card { background-image: url("theme/mark.svg"); padding: 9px 9px 25px; border-radius: 20px; box-shadow: inset 0 0 0 3px var(--rim), 0 4px 0 var(--rim-shadow); }
+[data-theme="matrjoschka"] .card-id { bottom: 8px; left: 16px; }
+[data-theme="matrjoschka"] .grid button { border-radius: 10px; background: #fdeef4; }
+[data-theme="matrjoschka"] .grid div { background: radial-gradient(circle, #bfe3e2 0 3px, transparent 3.6px); }
+[data-theme="matrjoschka"] .grid .is-full { border-radius: 10px; background: #ffe48a; }
+[data-theme="matrjoschka"] .grid [aria-pressed="true"] { padding-top: 7px; color: #fff; font-size: clamp(16px, 5.2cqw, 28px); }
+[data-theme="matrjoschka"] .grid [aria-pressed="true"]::before {
   content: "";
   position: absolute;
   inset: -3%;
@@ -73,3 +77,92 @@
   animation: cover 0.15s var(--ease);
 }
 @keyframes cover { from { transform: scale(1.25); opacity: 0; } }
+
+/* ---------- Gschel: weisses Porzellan, mit Kobaltblau bemalt ---------- */
+[data-theme="gschel"] {
+  color-scheme: light;
+
+  --bg: #cfe0f8;
+  --on-bg: #0b2a86;
+
+  --screen: #fbfdff;
+  --lift: #e3ecfb;
+  --on: #0b2466;
+  --soft: #3c5594;
+
+  --paper: #fff;
+  --ink: #0b2466;
+  --dim: #4a609b;
+  --rule: #d5e1f7;
+  --chip: #e6eefc;
+  --rim: #1d4fc4;
+  --rim-shadow: #d5e1f7;
+
+  --go: #1d4fc4;
+  --go-ink: #fff;
+  --go-edge: #0b2a86;
+  --error: #b3243f;
+  --shade: 6 20 66; /* Abdunkeln hinter Fenstern, als Rot Gruen Blau */
+
+  --radius: 14px;
+  --font: "Golos Text", system-ui, sans-serif;
+  --font-head: "Yeseva One", Georgia, serif;
+  --head-scale: 0.84;
+  --font-number: "Yeseva One", Georgia, serif;
+}
+/* Yeseva One hat von Haus aus Ziffern, die unterschiedlich hoch stehen. */
+[data-theme="gschel"] :is(h1, h2, button, li, input, .emblem, .room-code) { font-variant-numeric: lining-nums !important; }
+
+/* Yeseva One laeuft breiter als Lobster. So bleibt der Titel auch auf 320 Pixeln in einer Zeile. */
+[data-theme="gschel"] .home-hero { --head-scale: 0.72; }
+
+/* Teller statt Puppe, die Zahl steht in der Mitte */
+[data-theme="gschel"] .emblem {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size);
+  aspect-ratio: 1;
+  background: url("theme/plate-1.svg") center / contain no-repeat;
+  color: var(--ink);
+  font: 400 calc(var(--size) * 0.37) / 1 var(--font-number);
+}
+[data-theme="gschel"] .emblem[data-tone="1"] { background-image: url("theme/plate-2.svg"); }
+[data-theme="gschel"] .emblem[data-tone="2"] { background-image: url("theme/plate-3.svg"); }
+
+/* Bemalter Rand unter dem Kopf */
+[data-theme="gschel"] .band::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 17px;
+  border-block: 1.5px solid var(--rim);
+  background: #fff url("theme/vine.svg") center / 14px repeat-x;
+}
+[data-theme="gschel"] .sheet-of-paper {
+  box-shadow: inset 0 0 0 1.5px var(--rim), inset 0 0 0 4px var(--paper), inset 0 0 0 5px #a9c4f5;
+}
+
+/* Karte: Rahmen aus Blumen und Ranken, leere Felder mit Zweig, abgedeckt wird mit einer Bluete */
+[data-theme="gschel"] .card {
+  margin: 4.5px;
+  border: 14px solid;
+  border-image: url("theme/frame.svg") 36 round;
+  border-radius: 3px;
+  background-image: url("theme/flower.svg");
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px var(--rim);
+}
+[data-theme="gschel"] .card-id { bottom: -14px; left: 50%; padding: 0 7px; background: #fff; line-height: 14px; transform: translateX(-50%); }
+[data-theme="gschel"] .grid { gap: 1px; border: 1.5px solid var(--rim); background: #c4d6f5; }
+[data-theme="gschel"] .grid button { border-radius: 0; background: #fff; }
+[data-theme="gschel"] .grid div { background: #fff url("theme/sprig.svg") center / 22px no-repeat; }
+[data-theme="gschel"] .grid .is-full { background-color: #d6e4fc; }
+[data-theme="gschel"] .grid [aria-pressed="true"] { color: #fff; }
+[data-theme="gschel"] .grid [aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -3%;
+  z-index: -1;
+  background: url("theme/flower.svg") center / contain no-repeat;
+  animation: cover 0.15s var(--ease);
+}

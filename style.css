@@ -14,6 +14,7 @@ body {
   color: var(--on);
   font: 17px/1.4 var(--font);
   font-variant-numeric: lining-nums;
+  font-synthesis: none;
   overscroll-behavior-y: none;
 }
 body[data-screen="home"] { background: var(--bg); color: var(--on-bg); }
@@ -32,7 +33,7 @@ ul { list-style: none; }
     max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
 }
 
-.title { font: 400 38px/1.1 var(--font-head); }
+.title { font: 400 calc(38px * var(--head-scale))/1.1 var(--font-head); }
 .soft { color: var(--soft); font-size: 15px; }
 .error { color: var(--error); font-weight: 600; }
 
@@ -69,10 +70,16 @@ button:disabled { opacity: 0.45; cursor: default; }
 .secondary:focus-visible { outline-color: var(--on-bg); }
 .plain { margin: 0 -10px; padding: 8px 10px; text-decoration: underline; text-underline-offset: 4px; }
 
+/* Design umschalten: zwei Bilder, das aktive hat einen Rand. */
+.themes { display: flex; justify-content: center; gap: 10px; }
+.themes button { display: grid; place-items: center; width: 60px; min-height: 60px; padding: 0; border: 2px solid transparent; border-radius: 50%; }
+.themes img { display: block; height: 40px; }
+.themes [aria-pressed="true"] { border-color: currentColor; }
+
 /* ---------- Startseite ---------- */
 .home { justify-content: space-between; gap: 28px; padding-bottom: max(34px, env(safe-area-inset-bottom)); }
 .home-hero { flex: 1; display: grid; align-content: center; justify-items: center; gap: 26px; text-align: center; }
-.home-hero h1 { font: 400 clamp(50px, 16.5vw, 76px)/1 var(--font-head); }
+.home-hero h1 { font: 400 calc(clamp(50px, 16.5vw, 76px) * var(--head-scale))/1 var(--font-head); }
 .family { display: flex; align-items: flex-end; justify-content: center; }
 .family .emblem { --size: clamp(84px, 27vw, 128px); }
 .family .emblem:nth-child(2) { --size: clamp(120px, 39vw, 184px); margin: 0 -8px; z-index: 1; }
@@ -119,7 +126,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 
 .lobby-main { flex: 1; display: grid; align-content: start; gap: 26px; padding: 34px 14px 24px; }
 .block-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 6px 8px; }
-.block-head h2 { font: 400 27px/1.1 var(--font-head); }
+.block-head h2 { font: 400 calc(27px * var(--head-scale))/1.1 var(--font-head); }
 
 .sheet-of-paper {
   border-radius: var(--radius);
@@ -225,7 +232,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 }
 
 .cards { display: grid; gap: 14px; }
-.card { container-type: inline-size; position: relative; background: var(--paper); color: var(--ink); }
+/* Das Bild zum Abdecken ist hier unsichtbar hinterlegt. So ist es beim ersten Tippen schon geladen. */
+.card { container-type: inline-size; position: relative; background: var(--paper) 0 0 / 0 0 no-repeat; color: var(--ink); }
 .grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; }
 .grid > * { height: clamp(38px, 12cqw, 58px); }
 .grid button {
@@ -242,7 +250,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .card-id { position: absolute; color: var(--dim); font-size: 13px; line-height: 1; }
 
 .result { display: grid; gap: 14px; padding: 22px 18px; border-radius: var(--radius); background: var(--paper); color: var(--ink); text-align: center; box-shadow: inset 0 0 0 3px var(--go); animation: pop 0.26s var(--ease); }
-.result h2 { color: var(--go); font: 400 32px/1.15 var(--font-head); overflow-wrap: anywhere; }
+.result h2 { color: var(--go); font: 400 calc(32px * var(--head-scale))/1.15 var(--font-head); overflow-wrap: anywhere; }
 .result h2:not(:first-child) { margin-top: 12px; }
 .result-links { display: flex; justify-content: center; gap: 34px; }
 
@@ -261,7 +269,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 #cash-history summary { padding: 0; }
 .done { padding: 0; }
 .done-main { flex: 1; display: grid; align-content: start; gap: 26px; padding: 34px 14px 28px; }
-.done h2 { padding: 0 6px 8px; font: 400 27px/1.1 var(--font-head); }
+.done h2 { padding: 0 6px 8px; font: 400 calc(27px * var(--head-scale))/1.1 var(--font-head); }
 .done .ledger li { min-height: 54px; font-size: 19px; }
 #done-mine { margin-top: 10px; }
 #done-resume { justify-self: center; }
@@ -297,10 +305,10 @@ dialog {
   color: var(--ink);
   overscroll-behavior: contain;
 }
-dialog::backdrop { background: rgb(30 8 40 / 0.55); }
+dialog::backdrop { background: rgb(var(--shade, 30 8 40) / 0.55); }
 dialog[open] { animation: rise 0.24s var(--ease); }
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
-dialog h2 { font: 400 30px/1.15 var(--font-head); overflow-wrap: anywhere; }
+dialog h2 { font: 400 calc(30px * var(--head-scale))/1.15 var(--font-head); overflow-wrap: anywhere; }
 dialog p { margin-top: 8px; }
 /* Regeln hinter dem Fragezeichen: Blase oben rechts, Tippen schliesst sie. */
 .bubble {
@@ -315,7 +323,7 @@ dialog p { margin-top: 8px; }
 }
 .bubble[open] { animation: bubble 0.16s var(--ease); transform-origin: calc(100% - 24px) 0; }
 @keyframes bubble { from { transform: scale(0.9); opacity: 0; } }
-.bubble::backdrop { background: rgb(30 8 40 / 0.25); }
+.bubble::backdrop { background: rgb(var(--shade, 30 8 40) / 0.25); }
 .bubble::before {
   content: "";
   position: absolute;

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-theme="matrjoschka">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,7 +8,8 @@
   <title>Familien-Loto</title>
   <link rel="icon" href="theme/doll-1.svg">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&amp;family=Lobster&amp;family=Rubik:wght@700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&amp;family=Lobster&amp;family=Rubik:wght@700&amp;family=Yeseva+One&amp;display=swap">
+  <script src="src/theme.js"></script>
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="src/main.js"></script>
@@ -16,6 +17,7 @@
 <body data-screen="home">
 
   <main id="screen-home" class="screen home" hidden>
+    <div class="themes" role="group" aria-label="Design"></div>
     <div class="home-hero">
       <div class="family" aria-hidden="true">
         <span class="emblem" data-tone="2">24</span>
@@ -116,6 +118,7 @@
         </form>
         <dl id="lobby-summary" class="sheet-of-paper" hidden></dl>
       </section>
+      <div class="themes" role="group" aria-label="Design"></div>
     </div>
 
     <footer class="lobby-foot">
