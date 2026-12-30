@@ -20,16 +20,12 @@ function verb(uids, { me }, [you, one, youAll, many]) {
   return uids.length > 1 ? many : one;
 }
 
-/** Ansage, waehrend die Runde laeuft: wer ruft, oder wer oben voll hat. */
-export function eventText({ type, uids, each, pot }, context) {
-  const { me, names, currency, myCards } = context;
-  if (type === "start") {
-    return `${people(uids, context)} ${verb(uids, context, ["rufst", "ruft"])}. Im Topf liegen ${formatAmount(pot, currency)}.`;
-  }
+/** Ansage, wenn jemand oben voll hat. Wer nachlegen muss, sieht den eigenen Betrag. */
+export function topText({ uids, each }, context) {
+  const { me, currency, myCards } = context;
   const who = `${people(uids, context)} ${verb(uids, context, ["hast", "hat", "habt", "haben"])} oben voll.`;
-  if (uids.length === Object.keys(names).length) return `${who} Niemand muss nachlegen.`;
-  if (!uids.includes(me) && myCards) return `${who} Du legst ${formatAmount(each * myCards, currency)} nach.`;
-  return `${who} Alle anderen legen ${formatAmount(each, currency)} je Karte nach.`;
+  const pays = !uids.includes(me) && myCards;
+  return pays ? `${who} Du legst ${formatAmount(each * myCards, currency)} nach.` : who;
 }
 
 /** "Du und Lena gewinnt je 2,25 €" */
@@ -38,17 +34,10 @@ export function winText({ uids, each }, context) {
   return `${people(uids, context)} ${wins} ${uids.length > 1 ? "je " : ""}${formatAmount(each, context.currency)}`;
 }
 
-const WIN_REASONS = {
-  middle: "Die Mitte ist voll: halber Topf.",
-  bottom: "Unten ist voll: ganzer Topf.",
-  full: "Eine ganze Karte ist voll: ganzer Topf.",
-};
+const WIN_REASONS = { middle: "Mitte voll", bottom: "Unten voll", full: "Ganze Karte voll" };
 
 /** Alle Gewinne einer Runde. Kommen Mitte und unten mit derselben Zahl, sind es zwei. */
 export function winList(entries, context) {
-  const wins = entries.filter(({ type }) => type in WIN_REASONS);
-  return wins.map((entry, i) => ({
-    title: winText(entry, context),
-    reason: i ? "Unten ist auch voll: der Rest im Topf." : WIN_REASONS[entry.type],
-  }));
+  return entries.filter(({ type }) => type in WIN_REASONS)
+    .map((entry) => ({ title: winText(entry, context), reason: WIN_REASONS[entry.type] }));
 }

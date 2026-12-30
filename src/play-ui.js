@@ -3,13 +3,12 @@
 import { CARDS } from "./cards.js";
 import { HIGHEST_NUMBER } from "./game.js";
 import { formatAmount } from "./money.js";
-import { setText, showScreen } from "./ui.js";
+import { setRules, setText, showScreen } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
 const FLASH_MS = 2500;
 const NEWS_MS = 5000;
 const SHOWN_LAST = 4; // So viele Zahlen vor der aktuellen stehen daneben.
-const ROW_NAMES = ["Oben", "In der Mitte", "Unten"];
 
 function element(tag, className, ...children) {
   const node = document.createElement(tag);
@@ -98,19 +97,6 @@ export function createPlayUi({
     $("play-watching").hidden = hand.length > 0;
   }
 
-  function renderGoals({ mode, pot, currency }) {
-    const goals = mode === "full"
-      ? [["Ganze Karte voll", `ganzer Topf ${formatAmount(pot, currency)}`]]
-      : [
-        ["Oben", "alle anderen legen nach"],
-        ["Mitte", `halber Topf ${formatAmount(Math.floor(pot / 2), currency)}`],
-        ["Unten", `ganzer Topf ${formatAmount(pot, currency)}`],
-      ];
-    $("play-goals").replaceChildren(...goals.map(([title, text]) => (
-      element("li", null, element("b", null, title), text)
-    )));
-  }
-
   function renderCall({
     playing, isCaller, stones, drawn, callerName, canCall, canUndo, canTakeOver,
   }) {
@@ -132,30 +118,23 @@ export function createPlayUi({
     );
     $("play-last").hidden = typing || drawn.length < 2;
 
-    const allCalled = drawn.length === HIGHEST_NUMBER;
-    setText($("call-tip"), !playing ? null
-      : allCalled ? "Alle Zahlen sind gerufen. Schaut noch einmal auf eure Karten."
-        : !isCaller || drawn.length ? null
-          : `${stones ? "Stein ziehen, Zahl eintippen, laut rufen." : "Lies die Zahl laut vor."} Deine Karten deckt die App ab.`);
+    setText($("call-tip"), playing && drawn.length === HIGHEST_NUMBER
+      ? "Alles gerufen. Schaut noch mal auf eure Karten." : null);
     $("btn-undo").hidden = !canUndo;
     $("btn-undo").textContent = `Vertippt? ${last} zurücknehmen`;
     $("btn-takeover").hidden = !canTakeOver;
     $("btn-takeover").textContent = `Für ${callerName} weiterrufen`;
   }
 
-  function renderResult({ playing, wins, pot, currency, isHost, round, next }) {
+  function renderResult({ playing, wins, isHost, round, startProblem }) {
     $("play-result").hidden = playing;
     if (playing) return;
     $("result-wins").replaceChildren(...wins.flatMap(({ title, reason }) => (
       [element("h2", null, title), element("p", null, reason)]
     )));
-    setText($("result-pot"), pot ? `Im Topf bleiben ${formatAmount(pot, currency)} für die nächste Runde.` : null);
-    const nextCall = next.callerName ? `ruft ${next.callerName}` : "rufst du";
-    $("result-next").textContent = isHost
-      ? next.problem ?? `Als Nächstes ${nextCall}.`
-      : `${next.hostName} startet die nächste Runde. Dann ${nextCall}.`;
+    setText($("result-problem"), isHost ? startProblem : null);
     $("btn-again").hidden = !isHost;
-    $("btn-again").disabled = Boolean(next.problem);
+    $("btn-again").disabled = Boolean(startProblem);
     $("btn-again").textContent = `Runde ${round + 1} starten`;
     $("btn-lobby").hidden = !isHost;
   }
@@ -184,15 +163,11 @@ export function createPlayUi({
       $("play-round").textContent = `Runde ${round}, im Topf`;
       $("play-pot").textContent = formatAmount(pot, currency);
       $("play-balance").textContent = formatAmount(balance, currency, { sign: true });
-      setText($("play-news"), playing ? news : null);
-      renderGoals(state);
-      $("play-goals").hidden = !playing;
+      setRules(state.mode);
       renderCall(state);
       renderResult(state);
       renderCards(state);
-      setText($("play-near"), near && (near.row === null
-        ? `Karte ${near.cardId}: Es fehlt nur noch die ${near.number}.`
-        : `Karte ${near.cardId}: ${ROW_NAMES[near.row]} fehlt nur noch die ${near.number}.`));
+      setText($("play-near"), near && `Karte ${near.cardId}: nur noch die ${near.number}`);
       $("play-all-title").textContent = `Alle gerufenen Zahlen (${drawn.length})`;
       $("play-all").textContent = [...drawn].sort((a, b) => a - b).join(" ");
 

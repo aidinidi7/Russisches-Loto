@@ -30,7 +30,7 @@ const DISCONNECT_NOTICE_MS = 2500;
 
 export function createOnline() {
   let syncPromise = null;
-  // Der Raum, in dem dieses Handy gerade ist: { sync, code, room, connected, problem, next, stop }
+  // Der Raum, in dem dieses Handy gerade ist: { sync, code, room, connected, problem, startProblem, stop }
   let session = null;
   let joinMode = "join";
   // Zaehlt Wechsel zwischen den Screens. Eine Verbindung, die erst fertig wird, wenn man
@@ -162,12 +162,7 @@ export function createOnline() {
     const { settings, game } = room;
     const state = lobbyState(room);
     if (game.phase === "playing" || game.phase === "over") {
-      const caller = state.players.find((player) => player.isCaller);
-      session.next = {
-        hostName: room.players[room.hostUid]?.name ?? "Der Host",
-        callerName: caller.uid === sync.uid ? null : caller.name,
-        problem: problemText(state),
-      };
+      session.startProblem = problemText(state);
       play.show(session);
       return;
     }

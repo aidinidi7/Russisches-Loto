@@ -64,9 +64,10 @@ Der Nutzer hat "Firebase-Webseite wie unser Imposter" entschieden. Ansatz 1 inne
 
 - **Start:** Raum hosten oder per Link beziehungsweise vierstelligem Code beitreten. Die App merkt sich den Namen.
 - **Lobby:** Spielerliste. Der Host sieht Einsatz, Modus, Ziehart, Karten pro Person, Euro oder Spielgeld. 2 bis 10 Personen, höchstens 6 Karten pro Person und nie mehr, als es Karten gibt.
-- **Runde:** Topf, eigener Stand, die drei Ziele mit aktuellen Beträgen, letzte Zahl groß, eigene Karten untereinander. Einmal tippen deckt die Zahl auf allen eigenen Karten ab. Wer eine nicht gerufene Zahl antippt, bekommt einen Hinweis.
+- **Runde:** Topf, eigener Stand, letzte Zahl groß, eigene Karten untereinander. Einmal tippen deckt die Zahl auf allen eigenen Karten ab. Wer eine nicht gerufene Zahl antippt, bekommt einen Hinweis.
 - **Rufen:** Knopf "Nächste Zahl" oder Zahlenfeld für echte Steine, darunter die eigenen Karten. Die letzte Zahl lässt sich zurücknehmen, solange sie keine Reihe vollgemacht hat.
-- **Rundenende:** Wer hat was gewonnen, was bleibt im Topf. Der Host startet die nächste Runde.
+- **Regeln:** nur hinter dem "?" oben rechts, in Lobby und Runde. Antippen zeigt drei kurze Zeilen.
+- **Rundenende:** nur wer wie viel gewonnen hat und womit ("Mitte voll"). Der Host startet die nächste Runde.
 - **Kasse:** Stand aller, Verlauf, möglichst wenige Überweisungen, Knopf zum Kopieren für WhatsApp. Bei Spielgeld entfällt die Abrechnung.
 - **Abend beenden:** Der Host schließt ab, alle sehen die Abrechnung.
 
@@ -129,6 +130,8 @@ Das Spiel bekommt **von Anfang an ein russisches Aussehen**. Der Nutzer hat aus 
 Vorlage für beide ist `vorschau/index.html`. Alle Farben, Schriften, Rahmen und Zierbilder stehen nur in `theme.css`, der Name des Spiels an einer einzigen Stelle. So lässt sich das Aussehen später ohne Umbau tauschen.
 
 **Bedienung auf dem Handy** (Empfehlungen aus den Skills `mobile-native` und `emil-design-eng` von Emil Kowalski, auf Hinweis des Nutzers): Knöpfe reagieren sofort beim Berühren, kein grauer Blitz beim Antippen, Beträge springen beim Ändern nicht, Eingabefelder ab 16px Schrift, Rand für Kamera-Aussparung und Home-Balken, Animationen unter 300 ms und abschaltbar über die Handy-Einstellung.
+
+**So wenig Text wie möglich** (Feedback des Nutzers vom 30.12.2026: "die Leute sind ja nicht dumm"): keine Erklärungen auf dem Bildschirm, nichts doppelt sagen, was schon zu sehen ist. Erklärt wird nur hinter dem "?".
 
 Es gelten die Imposter-Regeln: mobil zuerst, große Tippflächen, keine Emojis, keine Gedankenstriche, Texte auf Deutsch, Code auf Englisch, Schriften lokal.
 

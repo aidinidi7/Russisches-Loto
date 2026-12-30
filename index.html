@@ -49,7 +49,10 @@
 
   <main id="screen-lobby" class="screen lobby" hidden>
     <header class="band">
-      <button id="btn-leave" type="button" class="plain"></button>
+      <div class="band-top">
+        <button id="btn-leave" type="button" class="plain"></button>
+        <button type="button" class="help" aria-label="Regeln">?</button>
+      </div>
       <div class="band-row">
         <div>Raumcode <strong id="lobby-code" class="room-code"></strong></div>
         <button id="btn-share" type="button" class="primary">Link teilen</button>
@@ -76,7 +79,6 @@
               <label><input type="radio" name="mode" value="rows"><span>Reihen</span></label>
               <label><input type="radio" name="mode" value="full"><span>Ganze Karte</span></label>
             </div>
-            <p id="mode-text"></p>
           </fieldset>
           <div class="setting">
             <span>Einsatz <small>je Karte</small></span>
@@ -122,7 +124,10 @@
 
   <main id="screen-play" class="screen play" hidden>
     <header class="band">
-      <button id="play-leave" type="button" class="plain"></button>
+      <div class="band-top">
+        <button id="play-leave" type="button" class="plain"></button>
+        <button type="button" class="help" aria-label="Regeln">?</button>
+      </div>
       <div class="band-row">
         <div><span id="play-round"></span> <strong id="play-pot" class="pot"></strong></div>
         <div class="balance">Dein Stand <strong id="play-balance"></strong></div>
@@ -132,20 +137,17 @@
     <div class="play-main">
       <section id="play-result" class="result" hidden>
         <div id="result-wins"></div>
-        <p id="result-pot"></p>
-        <p id="result-next"></p>
+        <p id="result-problem"></p>
         <button id="btn-again" type="button" class="primary"></button>
-        <button id="btn-lobby" type="button" class="secondary">Einstellungen und Spieler</button>
+        <button id="btn-lobby" type="button" class="plain">Einstellungen</button>
       </section>
-
-      <p id="play-news" class="news"></p>
-      <ul id="play-goals" class="goals"></ul>
 
       <section id="play-call" class="call" aria-label="Gerufene Zahl">
         <div id="play-number" class="emblem" role="img"></div>
         <div class="call-side">
           <button id="btn-next" type="button" class="primary">Nächste Zahl</button>
           <div id="stone-keys" class="keys" hidden>
+            <p>Welcher Stein?</p>
             <button type="button" data-digit="1">1</button>
             <button type="button" data-digit="2">2</button>
             <button type="button" data-digit="3">3</button>
@@ -168,7 +170,7 @@
       <button id="btn-takeover" type="button" class="secondary" hidden></button>
 
       <div id="play-cards" class="cards"></div>
-      <p id="play-watching" class="soft tip-center" hidden>Du schaust gerade zu. Ab der nächsten Runde bist du dabei.</p>
+      <p id="play-watching" class="soft tip-center" hidden>Nächste Runde bist du dabei.</p>
       <p id="play-near" class="tip-center" hidden></p>
       <details class="soft">
         <summary id="play-all-title"></summary>
@@ -177,6 +179,17 @@
     </div>
     <p id="play-toast" class="toast" role="status" hidden></p>
   </main>
+
+  <dialog id="rules-dialog" class="bubble" aria-label="Regeln">
+    <dl data-mode="rows">
+      <div><dt>Oben voll</dt><dd>alle anderen legen nach</dd></div>
+      <div><dt>Mitte voll</dt><dd>halber Topf</dd></div>
+      <div><dt>Unten voll</dt><dd>ganzer Topf</dd></div>
+    </dl>
+    <dl data-mode="full">
+      <div><dt>Ganze Karte voll</dt><dd>ganzer Topf</dd></div>
+    </dl>
+  </dialog>
 
   <dialog id="player-dialog" aria-labelledby="player-title">
     <form method="dialog">

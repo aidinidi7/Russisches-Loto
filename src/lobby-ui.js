@@ -1,17 +1,12 @@
 // Lobby: Raumcode, Spielerliste, Einstellungen. Kennt weder Firebase noch Spielregeln, zeigt
 // nur an, was online.js liefert, und meldet Eingaben per Callback.
 import { formatAmount } from "./money.js";
-import { createStepper, setText, showScreen } from "./ui.js";
+import { createStepper, setRules, setText, showScreen } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
 const TONES = 3; // So viele Puppenfarben gibt es in theme.css.
 
 const cardsText = (count) => (count === 1 ? "1 Karte" : `${count} Karten`);
-
-const MODE_TEXTS = {
-  rows: "Oben voll: Alle anderen legen nach. Mitte voll: halber Topf. Unten voll: ganzer Topf.",
-  full: "Wer zuerst eine ganze Karte voll hat, bekommt den ganzen Topf.",
-};
 
 export function createLobbyUi({
   onLeave, onShare, onStart, onSetting, onStepStake, onStepCards, onStepPlayer, onCaller, onRemove,
@@ -96,7 +91,6 @@ export function createLobbyUi({
   function renderSettings({ settings: values, stakeSteps, cardSteps, stake: amount, currencyFixed }) {
     for (const key of ["mode", "draw", "currency"]) settings.elements[key].value = values[key];
     settings.querySelector("[data-key=currency]").disabled = currencyFixed;
-    $("mode-text").textContent = MODE_TEXTS[values.mode];
     stake.set({ text: formatAmount(amount, values.currency), ...stakeSteps });
     cards.set({ text: String(values.cards), ...cardSteps });
   }
@@ -126,6 +120,7 @@ export function createLobbyUi({
       const { code, players, isHost, status, problem } = state;
       if (entered) setText($("share-info"), null);
       $("btn-leave").textContent = isHost ? "Raum schließen" : "Raum verlassen";
+      setRules(state.settings.mode);
       $("lobby-code").textContent = code;
       $("lobby-count").textContent = players.length === 1 ? "1 Person" : `${players.length} Personen`;
 

@@ -3,7 +3,7 @@ import { packEntry, packGame, unpackDrawn, unpackMarks, unpackRoom } from "../sr
 import { createRng } from "../src/rng.js";
 import { DEFAULT_SETTINGS, lobbyState } from "../src/room.js";
 import { judge, nearMiss, startRound, takeOver } from "../src/round.js";
-import { eventText, winList, winText } from "../src/texts.js";
+import { topText, winList, winText } from "../src/texts.js";
 import { equal, ok, test } from "./harness.js";
 
 const NAMES = { a: "Lena", b: "Viktor", c: "Oma" };
@@ -138,27 +138,24 @@ test("Firebase-Form: gerufene Zahlen nach Position, Kreuze als Liste", () => {
   equal([unpackMarks({ n7: true, n90: true }), unpackMarks(null)], [[7, 90], []]);
 });
 
-const say = (entry, me, extra) => eventText({ round: 3, each: 50, pot: 300, ...entry }, {
+const say = (entry, me, extra) => topText({ type: "top", round: 3, each: 50, pot: 300, ...entry }, {
   me, names: NAMES, currency: "euro", myCards: 2, ...extra,
 }).replaceAll("\u00a0", " ");
 const win = (entry, me) => winText({ each: 225, ...entry }, { me, names: NAMES, currency: "euro" }).replaceAll("\u00a0", " ");
-test("Texte: Start", () => {
-  equal(say({ type: "start", uids: ["a"] }, "a"), "Du rufst. Im Topf liegen 3,00 €.");
-  equal(say({ type: "start", uids: ["a"] }, "b"), "Lena ruft. Im Topf liegen 3,00 €.");
-});
 test("Texte: oben voll", () => {
-  equal(say({ type: "top", uids: ["b"] }, "a"), "Viktor hat oben voll. Du legst 1,00 € nach.");
-  equal(say({ type: "top", uids: ["b"] }, "b"), "Du hast oben voll. Alle anderen legen 0,50 € je Karte nach.");
-  equal(say({ type: "top", uids: ["b", "c"] }, "z", { myCards: 0 }), "Viktor und Oma haben oben voll. Alle anderen legen 0,50 € je Karte nach.");
-  equal(say({ type: "top", uids: ["a", "c"] }, "c"), "Du und Lena habt oben voll. Alle anderen legen 0,50 € je Karte nach.");
-  equal(say({ type: "top", uids: ["a", "b", "c"] }, "a"), "Du, Viktor und Oma habt oben voll. Niemand muss nachlegen.");
+  equal(say({ uids: ["b"] }, "a"), "Viktor hat oben voll. Du legst 1,00 € nach.");
+  equal(say({ uids: ["b"] }, "b"), "Du hast oben voll.");
+  equal(say({ uids: ["b", "c"] }, "z", { myCards: 0 }), "Viktor und Oma haben oben voll.");
+  equal(say({ uids: ["a", "c"] }, "c"), "Du und Lena habt oben voll.");
+  equal(say({ uids: ["a", "b", "c"] }, "a"), "Du, Viktor und Oma habt oben voll.");
 });
 test("Texte: Mitte und unten mit derselben Zahl", () => {
   const [start, middle, bottom] = [["start", "a"], ["middle", "b"], ["bottom", "a"]]
     .map(([type, uid]) => ({ type, uids: [uid], each: 325 }));
-  const reasons = (entries) => winList(entries, { me: "a", names: NAMES, currency: "euro" }).map(({ reason }) => reason);
-  equal(reasons([start, bottom]), ["Unten ist voll: ganzer Topf."]);
-  equal(reasons([start, middle, bottom]), ["Die Mitte ist voll: halber Topf.", "Unten ist auch voll: der Rest im Topf."]);
+  const wins = winList([start, middle, bottom], { me: "a", names: NAMES, currency: "euro" });
+  equal(wins.map(({ title, reason }) => [title.replaceAll("\u00a0", " "), reason]), [
+    ["Viktor gewinnt 3,25 €", "Mitte voll"], ["Du gewinnst 3,25 €", "Unten voll"],
+  ]);
 });
 test("Texte: Gewinn", () => {
   equal(win({ type: "bottom", uids: ["b"] }, "b"), "Du gewinnst 2,25 €");

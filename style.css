@@ -107,7 +107,10 @@ button:disabled { opacity: 0.45; cursor: default; }
   background: var(--bg);
   color: var(--on-bg);
 }
-.band .plain { justify-self: start; }
+.band-top { display: flex; align-items: center; justify-content: space-between; }
+/* Der Kreis ist kleiner als die Tippflaeche. */
+.help { display: grid; place-items: center; width: 48px; margin-right: -7px; padding: 0; font: 700 20px/1 var(--font-number); }
+.help::before { content: ""; position: absolute; width: 34px; aspect-ratio: 1; border: 2px solid; border-radius: 50%; }
 .band-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .band-row .primary { min-height: 52px; font-size: 18px; }
 .room-code { display: block; font: 700 46px/1 var(--font-number); letter-spacing: 0.06em; }
@@ -189,12 +192,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 /* flex statt grid: Nur so bleibt die Zahl beim Scrollen durch viele Karten oben stehen. */
 .play-main { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 24px 12px 84px; }
 .play-main > * { flex: none; }
-.news { text-align: center; font-weight: 600; }
 .tip-center { text-align: center; }
-
-.goals { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
-.goals li { padding: 7px 9px 8px; border-radius: 12px; background: var(--lift); color: var(--soft); font-size: 14px; line-height: 1.25; }
-.goals b { display: block; color: var(--on); font-size: 16px; }
 
 .call {
   position: sticky;
@@ -224,6 +222,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   font: 700 18px/1 var(--font-number);
 }
 .keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.keys p { grid-column: 1 / -1; font-weight: 600; }
 .keys button { min-height: 46px; padding: 0; border-radius: 10px; background: var(--lift); font-size: 21px; font-weight: 700; }
 .keys #btn-stone-clear { grid-column: span 2; font-size: 16px; font-weight: 400; }
 .keys .primary { grid-column: span 3; background: var(--go); font-size: 18px; box-shadow: 0 3px 0 var(--go-edge); }
@@ -246,10 +245,10 @@ button:disabled { opacity: 0.45; cursor: default; }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 .card-id { position: absolute; color: var(--dim); font-size: 13px; line-height: 1; }
 
-.result { display: grid; gap: 12px; padding: 22px 18px; border-radius: var(--radius); background: var(--paper); color: var(--ink); text-align: center; box-shadow: inset 0 0 0 3px var(--go); animation: pop 0.26s var(--ease); }
+.result { display: grid; gap: 14px; padding: 22px 18px; border-radius: var(--radius); background: var(--paper); color: var(--ink); text-align: center; box-shadow: inset 0 0 0 3px var(--go); animation: pop 0.26s var(--ease); }
 .result h2 { color: var(--go); font: 400 32px/1.15 var(--font-head); overflow-wrap: anywhere; }
 .result h2:not(:first-child) { margin-top: 12px; }
-.result .secondary { min-height: 52px; background: var(--chip); font-size: 18px; }
+.result .plain { justify-self: center; }
 
 details summary { display: flex; align-items: center; min-height: 44px; padding: 0 6px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 details p { padding: 0 6px; color: var(--on); font-weight: 600; line-height: 1.7; word-spacing: 0.3em; }
@@ -287,6 +286,35 @@ dialog[open] { animation: rise 0.24s var(--ease); }
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
 dialog h2 { font: 400 30px/1.15 var(--font-head); overflow-wrap: anywhere; }
 dialog p { margin-top: 8px; }
+/* Regeln hinter dem Fragezeichen: Blase oben rechts, Tippen schliesst sie. */
+.bubble {
+  overflow: visible;
+  inset: calc(max(10px, env(safe-area-inset-top)) + 54px) max(12px, calc(50vw - 248px)) auto auto;
+  width: auto;
+  max-width: calc(100vw - 24px);
+  margin: 0;
+  padding: 8px 18px;
+  border-radius: 18px;
+  cursor: pointer;
+}
+.bubble[open] { animation: bubble 0.16s var(--ease); transform-origin: calc(100% - 24px) 0; }
+@keyframes bubble { from { transform: scale(0.9); opacity: 0; } }
+.bubble::backdrop { background: rgb(30 8 40 / 0.25); }
+.bubble::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  right: 16px;
+  width: 16px;
+  aspect-ratio: 1;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.bubble dl > div { display: flex; justify-content: space-between; gap: 22px; padding: 9px 0; }
+.bubble dl > div + div { border-top: 1px solid var(--rule); }
+.bubble dt { font-weight: 700; white-space: nowrap; }
+.bubble dd { text-align: right; }
+
 .dialog-actions { display: grid; gap: 14px; margin-top: 20px; }
 .dialog-actions .secondary { background: var(--chip); }
 .dialog-actions button { min-height: 56px; font-size: 18px; }

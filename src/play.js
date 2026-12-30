@@ -3,7 +3,7 @@
 import { canUndo, coveredNumbers, drawNumber, HIGHEST_NUMBER, isValidStone } from "./game.js";
 import { judge, nearMiss, takeOver } from "./round.js";
 import { createPlayUi } from "./play-ui.js";
-import { eventText, winList } from "./texts.js";
+import { topText, winList } from "./texts.js";
 import { keepAwake } from "./wakelock.js";
 
 /** Nach jeder Zahl ist der Knopf kurz gesperrt, damit ein Doppeltipp nicht zwei Zahlen ruft. */
@@ -112,7 +112,7 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
   }
 
   function render() {
-    const { key, drawn, marks, session: { sync, room, problem, next } } = live;
+    const { key, drawn, marks, session: { sync, room, problem, startProblem } } = live;
     const { game, settings, players, log } = room;
     const { uid } = sync;
     const isHost = room.hostUid === uid;
@@ -127,7 +127,7 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
       names: Object.fromEntries(Object.keys(game.hands).map((id) => [id, game.names[id]])),
     };
     const entries = log.filter(({ round }) => round === game.round);
-    const calls = entries.filter(({ type }) => type === "start" || type === "top");
+    const tops = entries.filter(({ type }) => type === "top");
     const blocked = playing ? blocker() : null;
     const callerAway = playing && !isCaller && !players[game.callerUid]?.online;
 
@@ -150,18 +150,18 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
       canCall: playing && isCaller && canCall(),
       canUndo: isCaller && settings.draw === "stones" && canUndo(game, drawn),
       canTakeOver: isHost && callerAway && !blocked,
-      news: calls.length ? eventText(calls.at(-1), context) : null,
-      newsCount: calls.length,
+      news: tops.length ? topText(tops.at(-1), context) : null,
+      newsCount: tops.length,
       near: playing ? nearMiss(game, uid, covered) : null,
       wins: winList(entries, context),
-      next,
+      startProblem,
       notice: problem ?? blocked
         ?? (callerAway ? `${game.names[game.callerUid]} ist gerade nicht verbunden.` : null),
     });
   }
 
   return {
-    /** Zeigt den aktuellen Stand. session.next: { hostName, callerName (null: man selbst), problem }. */
+    /** Zeigt den aktuellen Stand. session.startProblem: warum keine naechste Runde losgehen kann. */
     show(session) {
       const key = `${session.code}/${session.room.game.round}`;
       if (live?.key !== key || live.session !== session) start(session, key);

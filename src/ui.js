@@ -24,6 +24,16 @@ document.querySelectorAll("dialog").forEach((dialog) => {
   });
 });
 
+document.querySelectorAll(".help").forEach((button) => {
+  button.addEventListener("click", () => $("rules-dialog").showModal());
+});
+$("rules-dialog").addEventListener("click", () => $("rules-dialog").close());
+
+/** Was hinter dem Fragezeichen steht. mode: "rows" oder "full". */
+export function setRules(mode) {
+  $("rules-dialog").querySelectorAll("dl").forEach((list) => { list.hidden = list.dataset.mode !== mode; });
+}
+
 /** Rueckfrage. Liefert true, wenn bestaetigt wurde. */
 export function confirm({ title, text, confirmLabel }) {
   const dialog = $("confirm-dialog");
