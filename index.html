@@ -4,11 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b7d81">
-  <!-- Der Name des Spiels steht nur hier. Startseite und Einladung uebernehmen ihn. -->
+  <!-- Der Name des Spiels steht nur hier und in manifest.webmanifest. Startseite und Einladung uebernehmen ihn. -->
   <title>Familien-Loto</title>
+  <meta name="description" content="Russisches Loto für die Familie, jeder spielt am eigenen Handy mit.">
   <link rel="icon" href="theme/doll-1.svg">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&amp;family=Lobster&amp;family=Rubik:wght@700&amp;family=Yeseva+One&amp;display=swap">
+
+  <!-- App auf dem Startbildschirm. Die Symbole macht tools/make_icons.py -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+
+  <link rel="preload" href="fonts/golos-text-latin.woff2" as="font" type="font/woff2" crossorigin>
   <script src="src/theme.js"></script>
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="style.css">

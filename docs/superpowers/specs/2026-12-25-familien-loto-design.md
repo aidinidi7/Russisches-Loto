@@ -157,4 +157,4 @@ Nach jedem Schritt gibt es Feedback vom Nutzer.
 3. Beitreten und Lobby (fertig)
 4. Runde: rufen, abdecken, Topf (fertig)
 5. Kasse, Abend beenden (fertig). Die Einstellungen des Hosts gab es schon in der Lobby, die Wahl des Designs kam mit Schritt 6.
-6. Design einbauen (fertig), Schriften lokal ablegen, Probeabend, Repo öffentlich machen
+6. Design einbauen, Schriften lokal ablegen, App-Symbol für den Startbildschirm, Repo öffentlich machen (fertig), Probeabend

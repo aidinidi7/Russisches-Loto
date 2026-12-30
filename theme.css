@@ -1,6 +1,12 @@
 /* Aussehen: Farben, Schriften und Zierbilder beider Designs. Der Aufbau der Seiten steht in style.css.
    data-theme am html-Element waehlt das Design, umgeschaltet wird in src/theme.js. */
 
+/* ---------- Schriften ---------- */
+@font-face { font-family: "Golos Text"; font-weight: 400 700; font-display: swap; src: url("fonts/golos-text-latin.woff2") format("woff2"); }
+@font-face { font-family: "Lobster"; font-weight: 400; font-display: swap; src: url("fonts/lobster-latin.woff2") format("woff2"); }
+@font-face { font-family: "Rubik"; font-weight: 700; font-display: swap; src: url("fonts/rubik-latin.woff2") format("woff2"); }
+@font-face { font-family: "Yeseva One"; font-weight: 400; font-display: swap; src: url("fonts/yeseva-one-latin.woff2") format("woff2"); }
+
 /* ---------- Matrjoschka ---------- */
 [data-theme="matrjoschka"] {
   color-scheme: light;
