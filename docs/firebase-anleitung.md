@@ -1,5 +1,7 @@
 # Firebase-Projekt für das Loto anlegen
 
+Erledigt am 30.12.2026. Die Anleitung bleibt für den Fall, dass wir das Projekt neu anlegen müssen. Ändern sich die Regeln, gilt Schritt 3.
+
 Am besten am PC, mit demselben Google-Konto wie bei Imposter. Alles bleibt im kostenlosen Spark-Tarif.
 
 **Wichtig:** Fragt Firebase nach "Upgrade", "Blaze" oder einer Kreditkarte, immer ablehnen. Wir brauchen das nicht.

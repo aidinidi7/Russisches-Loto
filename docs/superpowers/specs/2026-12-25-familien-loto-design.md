@@ -145,7 +145,7 @@ Es gelten die Imposter-Regeln: mobil zuerst, große Tippflächen, keine Emojis, 
 Nach jedem Schritt gibt es Feedback vom Nutzer.
 
 1. Spiellogik mit Tests (fertig)
-2. Firebase-Projekt einrichten (Nutzer, mit Anleitung), Regeln einspielen
+2. Firebase-Projekt einrichten, Regeln einspielen (fertig)
 3. Beitreten und Lobby
 4. Runde: rufen, abdecken, Topf
 5. Kasse, Einstellungen, Abend beenden
