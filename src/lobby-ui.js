@@ -14,7 +14,7 @@ const MODE_TEXTS = {
 };
 
 export function createLobbyUi({
-  onLeave, onShare, onSetting, onStepStake, onStepCards, onStepPlayer, onCaller, onRemove,
+  onLeave, onShare, onStart, onSetting, onStepStake, onStepCards, onStepPlayer, onCaller, onRemove,
 }) {
   const settings = $("lobby-settings");
   const playerDialog = $("player-dialog");
@@ -26,6 +26,7 @@ export function createLobbyUi({
 
   $("btn-leave").addEventListener("click", onLeave);
   $("btn-share").addEventListener("click", onShare);
+  $("btn-start").addEventListener("click", onStart);
   settings.addEventListener("submit", (event) => event.preventDefault());
   settings.addEventListener("change", ({ target }) => onSetting({ [target.name]: target.value }));
   $("btn-caller").addEventListener("click", () => onCaller(openUid));
@@ -122,7 +123,7 @@ export function createLobbyUi({
     /** entered: gerade erst in diesen Raum gekommen. */
     show(next, { entered }) {
       state = next;
-      const { code, players, isHost, status } = state;
+      const { code, players, isHost, status, problem } = state;
       if (entered) setText($("share-info"), null);
       $("btn-leave").textContent = isHost ? "Raum schließen" : "Raum verlassen";
       $("lobby-code").textContent = code;
@@ -141,6 +142,10 @@ export function createLobbyUi({
       else renderSummary(state);
       if (openUid) renderPlayerDialog();
       $("lobby-status").textContent = status;
+      $("btn-start").hidden = !isHost;
+      $("btn-start").disabled = Boolean(problem);
+      const host = players.find((player) => player.isHost);
+      setText($("lobby-wait"), isHost ? null : `${host?.name ?? "Der Host"} startet die Runde.`);
       showScreen("lobby");
     },
 

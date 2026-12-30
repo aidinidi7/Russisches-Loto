@@ -34,16 +34,22 @@ export function playerList(players) {
     .map(([uid, { name, online }]) => ({ uid, name, online }));
 }
 
-const cardsOf = (room, uid) => room.cards?.[uid] ?? room.settings.cards;
+export const cardsOf = (room, uid) => room.cards?.[uid] ?? room.settings.cards;
 
 function countCards(room, uids) {
   return uids.reduce((sum, uid) => sum + cardsOf(room, uid), 0);
 }
 
-/** Wer in der naechsten Runde ruft: vom Host festgelegt, sonst reihum. */
-function callerFor(room, uids) {
-  const { nextCaller: chosen } = room.settings;
-  return uids.includes(chosen) ? chosen : nextCaller(uids, room.game.callerUid);
+/** Einsatz je Karte im gewaehlten Modus. */
+export const activeStake = ({ mode, stake, fullStake }) => (mode === "full" ? fullStake : stake);
+
+/** Wer in der naechsten Runde ruft: vom Host festgelegt, sonst reihum unter den genannten Personen. */
+export function callerFor(room, uids) {
+  const { settings: { nextCaller: chosen }, game: { callerUid: last } } = room;
+  if (uids.includes(chosen)) return chosen;
+  // Wer zuletzt gerufen hat, bleibt in der Reihe stehen, auch wenn die Person diesmal fehlt.
+  const order = playerList(room.players).map(({ uid }) => uid).filter((uid) => uids.includes(uid) || uid === last);
+  return nextCaller(order, last);
 }
 
 /** Alles, was die Lobby zeigt. problem sagt, warum noch keine Runde losgehen kann. */
@@ -54,7 +60,7 @@ export function lobbyState(room) {
   const callerUid = callerFor(room, uids);
   const cardCount = countCards(room, uids);
   const cardsLeft = CARD_IDS.length - cardCount;
-  const stake = settings.mode === "full" ? settings.fullStake : settings.stake;
+  const stake = activeStake(settings);
   return {
     players: joined.map((player) => ({
       ...player,

@@ -43,7 +43,7 @@ Claudes Annahmen, dem Nutzer vorgelegt und ohne Einwand:
 
 - Jede Runde gibt es neue, zufällige Karten.
 - Pro Karte lässt die obere Reihe nur einmal nachlegen.
-- Werden zwei Personen mit derselben Zahl fertig, zählt das als gleichzeitig: Gewinne werden geteilt, und beide sind vom Nachlegen befreit. Nicht teilbare Cents bleiben im Topf. Das gilt auch, wenn jemand die gerade gerufene Zahl hat, aber eine Sekunde langsamer tippt.
+- Werden zwei Personen mit derselben Zahl fertig, zählt das als gleichzeitig: Gewinne werden geteilt, und beide sind vom Nachlegen befreit. Nicht teilbare Cents bleiben im Topf. Das gilt auch, wenn jemand die gerade gerufene Zahl hat, aber eine Sekunde langsamer tippt, auch bei verschiedenen Reihen: Wer mit derselben Zahl die Mitte voll hat, bekommt den halben Topf, bevor der Rest an unten geht.
 - Bringt eine Zahl mehrere Reihen gleichzeitig, gilt die Reihenfolge oben, Mitte, unten: erst nachlegen, dann der halbe Topf, dann der Rest.
 - Gerufen wird reihum, der Host kann jemanden festlegen.
 - Bei der Person, die ruft, deckt die App die Karten selbst ab.
@@ -109,8 +109,10 @@ marks/{code}/r{round}/{uid}/n{zahl}: true
 | `src/game.js` | Verteilen, Reihen, Topf und Gewinne, ohne Oberfläche und ohne Firebase |
 | `src/money.js` | Prüfsumme, Abrechnung und Anzeige in Euro oder Spielgeld |
 | `src/room.js` | Namen, Teilnehmer, erlaubte Phasenwechsel (Vorlage: Imposter) |
+| `src/round.js`, `src/texts.js` | Runde starten und auswerten, Ansagen dazu |
+| `src/pack.js` | Übersetzt zwischen App und Firebase-Form |
 | `src/sync.js` | Einziges Modul, das Firebase kennt (Vorlage: Imposter) |
-| `src/online.js` | Verbindet Logik, Firebase und Oberfläche |
+| `src/online.js`, `src/play.js` | Verbinden Logik, Firebase und Oberfläche (Raum und laufende Runde) |
 | `src/*-ui.js` | Start und Lobby, Runde, Kasse, Einstellungen |
 | `theme.css` | Matrjoschka und Gschel, komplett austauschbar |
 | `database.rules.json` | Sicherheitsregeln, von Hand in die Konsole kopiert |
@@ -147,6 +149,6 @@ Nach jedem Schritt gibt es Feedback vom Nutzer.
 1. Spiellogik mit Tests (fertig)
 2. Firebase-Projekt einrichten, Regeln einspielen (fertig)
 3. Beitreten und Lobby (fertig)
-4. Runde: rufen, abdecken, Topf
+4. Runde: rufen, abdecken, Topf (fertig)
 5. Kasse, Einstellungen, Abend beenden
 6. Design einbauen, Probeabend, Repo öffentlich machen

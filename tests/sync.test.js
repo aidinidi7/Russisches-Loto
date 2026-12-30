@@ -1,6 +1,8 @@
 // Mehrere simulierte Handys gegen das echte Firebase-Projekt, laeuft ueber tests/online.html.
 // Braucht Internet und veroeffentlichte Regeln. Raeumt Raum und Testnutzer am Ende wieder auf.
+import { CARDS } from "../src/cards.js";
 import { DEFAULT_SETTINGS, lobbyState, playerList } from "../src/room.js";
+import { judge, startRound, takeOver } from "../src/round.js";
 import { createSync } from "../src/sync.js";
 import { equal, ok, rejects, report, test } from "./harness.js";
 
@@ -35,7 +37,7 @@ test("Raum anlegen liefert vier Ziffern", async () => {
   watch("host", host);
   await until(() => seen.host, "Host sieht den Raum");
   equal(seen.host.settings, DEFAULT_SETTINGS);
-  equal([seen.host.game, seen.host.hostUid], [{ phase: "lobby", round: 0 }, host.uid]);
+  equal([seen.host.game.phase, seen.host.game.round, seen.host.hostUid], ["lobby", 0, host.uid]);
 });
 
 test("Beitreten wird bei allen sichtbar", async () => {
@@ -70,6 +72,103 @@ test("eigene Kartenzahl wieder zurücknehmen", async () => {
   await host.setCards(code, ben.uid, null);
   await until(() => !seen.ben.cards, "wieder wie alle");
   equal(lobbyState(seen.ben).cardCount, 6);
+});
+
+// ---------- Runden ----------
+const rounds = {}; // Was jedes Handy von Zahlen und Kreuzen sieht.
+const stopRounds = [];
+const sum = ({ pot, balances }) => pot + Object.values(balances).reduce((a, b) => a + b, 0);
+const phones = () => [["host", host], ["ben", ben], ["tom", tom]];
+
+async function begin(uids) {
+  stopRounds.splice(0).forEach((stop) => stop());
+  await host.startRound(code, { ...startRound(seen.host, uids), logSize: seen.host.log.length });
+  const { round } = seen.host.game;
+  await until(() => phones().every(([name]) => seen[name].game.round === round), `Runde ${round} bei allen`);
+  for (const [name, sync] of phones()) {
+    rounds[name] = null;
+    stopRounds.push(sync.watchRound(code, round, { all: sync === host }, (data) => { rounds[name] = data; }));
+  }
+  await until(() => phones().every(([name]) => rounds[name]), "Zahlen und Kreuze geladen");
+}
+function save(verdict) {
+  return host.saveGame(code, { ...verdict, logSize: seen.host.log.length });
+}
+/** Ruft Zahlen, alle decken sofort ab, der Host wertet aus. Bis die Runde vorbei ist. */
+async function playToEnd(caller, numbers) {
+  const { round, hands } = seen.host.game;
+  for (const number of numbers) {
+    if (seen.host.game.phase !== "playing") return;
+    await caller.callNumber(code, round, number, rounds.host.drawn.length + 1);
+    await until(() => phones().every(([name]) => rounds[name].drawn.at(-1) === number), `die ${number} bei allen`);
+    const holders = phones().map(([, sync]) => sync)
+      .filter((sync) => sync !== caller && hands[sync.uid].some((id) => CARDS[id].flat().includes(number)));
+    await Promise.all(holders.map((sync) => sync.coverNumber(code, round, number)));
+    await until(() => holders.every((sync) => rounds.host.marks[sync.uid]?.includes(number)), "Kreuze beim Host");
+    const verdict = judge(seen.host.game, rounds.host.drawn, rounds.host.marks);
+    if (verdict) await save(verdict);
+  }
+}
+const rowOf = (uid, index) => CARDS[seen.host.game.hands[uid][0]][index].filter((n) => n !== 0);
+
+test("Runde starten: alle sehen dieselben Karten, festgelegt war Tom als Rufer", async () => {
+  await rejects(ben.startRound(code, { ...startRound(seen.ben, [host.uid, ben.uid, tom.uid]), logSize: 0 }), "denied");
+  await begin([host.uid, ben.uid, tom.uid]);
+  equal(seen.ben.game, seen.host.game);
+  equal([seen.tom.game.callerUid, seen.tom.game.mode, seen.tom.game.pot], [tom.uid, "full", 600]);
+  equal([seen.tom.settings.nextCaller, seen.tom.log.length], [undefined, 1]);
+});
+
+test("Rufen und Abdecken: nur wer dran ist, nur gerufene Zahlen, zurücknehmen geht", async () => {
+  await rejects(ben.callNumber(code, 1, 5, 1), "denied");
+  await rejects(ben.coverNumber(code, 1, 5), "denied");
+  await tom.callNumber(code, 1, 5, 1);
+  await ben.coverNumber(code, 1, 5);
+  await until(() => rounds.host.marks[ben.uid]?.includes(5) && rounds.ben.marks[ben.uid].includes(5), "Kreuz");
+  equal(rounds.tom.marks, { [tom.uid]: [] });
+  await tom.undoNumber(code, 1, 5);
+  await until(() => phones().every(([name]) => rounds[name].drawn.length === 0), "Zahl ist weg");
+});
+
+test("Ganze Karte: Runde bis zum Gewinn, Geld geht auf", async () => {
+  const wanted = CARDS[seen.host.game.hands[ben.uid][0]].flat().filter((n) => n !== 0);
+  await playToEnd(tom, wanted);
+  await until(() => seen.tom.game.phase === "over", "Runde ist vorbei");
+  const { result, pot, balances } = seen.tom.game;
+  equal([result, pot], [{ type: "full", winners: [ben.uid], each: 600 }, 0]);
+  equal([balances[ben.uid], sum(seen.tom.game)], [400, 0]);
+  equal(seen.tom.log.map(({ type }) => type), ["start", "full"]);
+});
+
+test("Nach dem Ende geht nichts mehr", () => rejects(tom.callNumber(code, 1, 90, 60), "denied"));
+
+test("Reihen: oben legt nach, dann übernimmt der Host, unten holt den Topf", async () => {
+  await host.setSettings(code, { mode: "rows" });
+  await begin([host.uid, ben.uid, tom.uid]);
+  equal([seen.ben.game.round, seen.ben.game.callerUid, rounds.ben.drawn], [2, host.uid, []]);
+  await playToEnd(host, rowOf(tom.uid, 0));
+  if (seen.host.game.phase === "playing") {
+    ok(seen.host.log.some(({ type, round }) => type === "top" && round === 2));
+    equal(sum(seen.host.game), 0);
+    // Zum Testen ruft kurz Ben: So laesst sich das Uebernehmen durchspielen.
+    await save({ game: { ...seen.host.game, callerUid: ben.uid }, entries: [] });
+    await until(() => seen.ben.game.callerUid === ben.uid, "Ben ruft");
+    await save({ ...takeOver(seen.host, host.uid), entries: [] });
+    await until(() => seen.ben.game.callerUid === host.uid, "Host ruft wieder");
+    equal([seen.ben.game.autoCover, seen.ben.settings.nextCaller], [[ben.uid], tom.uid]);
+    await rejects(ben.callNumber(code, 2, 90, 60), "denied");
+    await playToEnd(host, rowOf(tom.uid, 2).filter((n) => !rounds.host.drawn.includes(n)));
+  }
+  await until(() => seen.tom.game.phase === "over", "Runde ist vorbei");
+  equal(sum(seen.tom.game), 0);
+});
+
+test("Zurück zur Lobby: Topf und Stände bleiben", async () => {
+  const { pot, balances } = seen.host.game;
+  await host.openLobby(code);
+  await until(() => seen.ben.game.phase === "lobby", "Lobby bei allen");
+  equal([seen.ben.game.pot, seen.ben.game.balances], [pot, balances]);
+  stopRounds.splice(0).forEach((stop) => stop());
 });
 
 test("nur der Host entfernt jemanden", async () => {

@@ -3,6 +3,9 @@
 import { firebaseConfig } from "./firebase-config.js";
 import { MAX_PLAYERS } from "./game.js";
 import { randomRoomCode } from "./invite.js";
+import {
+  entryKey, numberKey, packEntry, packGame, roundKey, unpackDrawn, unpackMarks, unpackRoom,
+} from "./pack.js";
 import { DEFAULT_SETTINGS, playerList, ROOM_VERSION, validateName } from "./room.js";
 
 const SDK_URL = "https://www.gstatic.com/firebasejs/13.5.1";
@@ -76,6 +79,10 @@ export async function createSync({ temporary = false } = {}) {
     Object.entries({ ...changes, updatedAt: now() }).map(([path, value]) => [`rooms/${code}/${path}`, value]),
   ));
   const readRoom = async (code) => (await withTimeout(sdk.get(at("rooms", code)))).val();
+  const gameChanges = ({ game, entries, logSize }) => ({
+    game: packGame(game),
+    ...Object.fromEntries(entries.map((entry, i) => [`log/${entryKey(logSize + i)}`, packEntry(entry)])),
+  });
   const isExpired = (room) => room.updatedAt < Date.now() - ROOM_LIFETIME_MS;
 
   return {
@@ -139,7 +146,7 @@ export async function createSync({ temporary = false } = {}) {
       });
 
       const stopRoom = sdk.onValue(at("rooms", code), (snapshot) => {
-        const room = snapshot.val();
+        const room = unpackRoom(snapshot.val());
         // Nach einem Neuladen meldet die alte Verbindung dieses Handy manchmal verspaetet ab.
         if (connected && room?.players?.[uid]?.online === false) sdk.set(online, true).catch(ignore);
         onRoom(room);
@@ -174,6 +181,65 @@ export async function createSync({ temporary = false } = {}) {
 
     closeRoom(code) {
       return update({ [`rooms/${code}`]: null, [`drawn/${code}`]: null, [`marks/${code}`]: null });
+    },
+
+    /**
+     * Meldet gerufene Zahlen und Kreuze einer Runde: { drawn: [zahl], marks: { uid: [zahl] } }.
+     * all: Kreuze von allen (fuer den Host, der auswertet), sonst nur die eigenen.
+     */
+    watchRound(code, round, { all }, onChange) {
+      const path = [code, roundKey(round)];
+      let drawn = null;
+      let marks = null;
+      const report = () => { if (drawn && marks) onChange({ drawn, marks }); };
+      const stops = [
+        sdk.onValue(at("drawn", ...path), (snapshot) => {
+          drawn = unpackDrawn(snapshot.val());
+          report();
+        }, () => {}),
+        sdk.onValue(at("marks", ...path, ...(all ? [] : [uid])), (snapshot) => {
+          const byUid = all ? snapshot.val() ?? {} : { [uid]: snapshot.val() };
+          marks = Object.fromEntries(Object.entries(byUid).map(([key, value]) => [key, unpackMarks(value)]));
+          report();
+        }, () => {}),
+      ];
+      return () => stops.forEach((stop) => stop());
+    },
+
+    /** Neue Runde fuer alle. Zahlen und Kreuze der letzten Runde werden geloescht. Nur fuer den Host. */
+    startRound(code, changes) {
+      const room = { ...gameChanges(changes), "settings/nextCaller": null, updatedAt: now() };
+      return update({
+        ...Object.fromEntries(Object.entries(room).map(([path, value]) => [`rooms/${code}/${path}`, value])),
+        [`drawn/${code}`]: null,
+        [`marks/${code}`]: null,
+      });
+    },
+
+    /** Neuer Stand von Topf, Staenden und Protokoll. nextCaller nur, wenn jemand das Rufen uebernimmt. */
+    saveGame(code, { nextCaller, ...changes }) {
+      return updateRoom(code, {
+        ...gameChanges(changes), ...(nextCaller && { "settings/nextCaller": nextCaller }),
+      });
+    },
+
+    /** Nach einer Runde zurueck zu den Einstellungen. Topf und Staende bleiben. */
+    openLobby(code) {
+      return updateRoom(code, { "game/phase": "lobby" });
+    },
+
+    /** Nur wer ruft. position: die wievielte Zahl der Runde. */
+    callNumber(code, round, number, position) {
+      return update({ [`drawn/${code}/${roundKey(round)}/${numberKey(number)}`]: position });
+    },
+
+    undoNumber(code, round, number) {
+      return update({ [`drawn/${code}/${roundKey(round)}/${numberKey(number)}`]: null });
+    },
+
+    /** Deckt eine gerufene Zahl auf den eigenen Karten ab. */
+    coverNumber(code, round, number) {
+      return update({ [`marks/${code}/${roundKey(round)}/${uid}/${numberKey(number)}`]: true });
     },
 
     /** Nur fuer Wegwerf-Nutzer aus den Tests: loescht den Nutzer und trennt die Verbindung. */

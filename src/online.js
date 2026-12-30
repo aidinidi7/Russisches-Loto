@@ -5,10 +5,13 @@ import { formatAmount } from "./money.js";
 import {
   lobbyState, maxCardsFor, maxDefaultCards, normalizeName, stepStake, validateName,
 } from "./room.js";
+import { startRound } from "./round.js";
 import { shareLink } from "./share.js";
 import { loadOnline, saveOnline } from "./storage.js";
 import { createSync } from "./sync.js";
+import { joinNames } from "./texts.js";
 import { createLobbyUi } from "./lobby-ui.js";
+import { createPlay } from "./play.js";
 import { createStartUi } from "./start-ui.js";
 import { confirm } from "./ui.js";
 
@@ -27,7 +30,7 @@ const DISCONNECT_NOTICE_MS = 2500;
 
 export function createOnline() {
   let syncPromise = null;
-  // Der Raum, in dem dieses Handy gerade ist: { sync, code, room, connected, problem, stop }
+  // Der Raum, in dem dieses Handy gerade ist: { sync, code, room, connected, problem, next, stop }
   let session = null;
   let joinMode = "join";
   // Zaehlt Wechsel zwischen den Screens. Eine Verbindung, die erst fertig wird, wenn man
@@ -44,12 +47,20 @@ export function createOnline() {
   const lobby = createLobbyUi({
     onLeave: leave,
     onShare: async () => lobby.showShareInfo(await shareLink(buildRoomUrl(session.code))),
+    onStart: beginRound,
     onSetting: (changes) => write((sync, code) => sync.setSettings(code, changes)),
     onStepStake: changeStake,
     onStepCards: changeDefaultCards,
     onStepPlayer: changePlayerCards,
     onCaller: (uid) => write((sync, code) => sync.setSettings(code, { nextCaller: uid })),
     onRemove: removePlayer,
+  });
+
+  const play = createPlay({
+    write,
+    onLeave: leave,
+    onStartRound: beginRound,
+    onOpenLobby: () => write((sync, code) => sync.openLobby(code)),
   });
 
   /** Firebase wird erst hier geladen, die Startseite ist also auch ohne Netz sofort da. */
@@ -94,8 +105,8 @@ export function createOnline() {
         return;
       }
       const previous = loadOnline().code;
-      if (previous && previous !== joined) sync.leaveRoom(previous).catch(() => {});
       enter(sync, joined, name);
+      if (previous && previous !== joined) sync.leaveRoom(previous).catch(() => {});
     } catch (error) {
       if (mine === step) start.showError(errorText(error));
     } finally {
@@ -122,6 +133,7 @@ export function createOnline() {
     });
     current.stop = () => {
       clearTimeout(noticeTimer);
+      play.stop();
       stopWatching();
     };
   }
@@ -149,6 +161,17 @@ export function createOnline() {
     const { sync, code, room } = session;
     const { settings, game } = room;
     const state = lobbyState(room);
+    if (game.phase === "playing" || game.phase === "over") {
+      const caller = state.players.find((player) => player.isCaller);
+      session.next = {
+        hostName: room.players[room.hostUid]?.name ?? "Der Host",
+        callerName: caller.uid === sync.uid ? null : caller.name,
+        problem: problemText(state),
+      };
+      play.show(session);
+      return;
+    }
+    play.stop();
     lobby.show({
       ...state,
       code,
@@ -167,16 +190,21 @@ export function createOnline() {
     }, { entered });
   }
 
-  function statusText({ cardCount, cardsLeft, pot, problem }) {
-    const { connected, room: { settings } } = session;
-    if (!connected) return "Verbindung weg, ich versuche es weiter.";
-    if (session.problem) return session.problem;
+  /** Warum gerade keine Runde losgehen kann, oder null. */
+  function problemText({ cardCount, cardsLeft, problem }) {
     if (problem === "players") return `Ihr braucht mindestens ${MIN_PLAYERS} Leute.`;
     if (problem === "cards") return `Es gibt nur ${cardCount + cardsLeft} Karten. Jemand muss weniger nehmen.`;
-    return `${cardCount} Karten, im Topf ${formatAmount(pot, settings.currency)}`;
+    return null;
   }
 
-  /** Aenderung des Hosts. Das eigene Handy zeigt sie sofort, bei einem Fehler springt sie zurueck. */
+  function statusText(state) {
+    const { connected, room: { settings } } = session;
+    if (!connected) return "Verbindung weg, ich versuche es weiter.";
+    const { cardCount, pot } = state;
+    return session.problem ?? problemText(state) ?? `${cardCount} Karten, im Topf ${formatAmount(pot, settings.currency)}`;
+  }
+
+  /** Schickt eine Aenderung ab. Das eigene Handy zeigt sie sofort, bei einem Fehler springt sie zurueck. */
   function write(send) {
     const current = session;
     current.problem = null;
@@ -185,6 +213,34 @@ export function createOnline() {
       current.problem = errorText(error);
       render();
     });
+  }
+
+  /** Runde starten, aus der Lobby oder direkt nach der letzten Runde. */
+  async function beginRound() {
+    const current = session;
+    const { sync, code } = current;
+    const joined = () => lobbyState(current.room).players;
+    const isHere = (player) => player.online || player.uid === sync.uid;
+
+    const away = joined().filter((player) => !isHere(player)).map(({ name }) => name);
+    if (joined().filter(isHere).length < MIN_PLAYERS) {
+      current.problem = `${joinNames(away)} ${away.length > 1 ? "sind" : "ist"} gerade nicht verbunden. Ihr braucht mindestens ${MIN_PLAYERS} Leute.`;
+      render();
+      return;
+    }
+    if (away.length) {
+      const confirmed = await confirm({
+        title: `Ohne ${joinNames(away)} starten?`,
+        text: "Wer gerade nicht verbunden ist, spielt erst in der nächsten Runde mit.",
+        confirmLabel: "Starten",
+      });
+      if (!confirmed || session !== current) return;
+    }
+    // Waehrend der Rueckfrage kann sich etwas geaendert haben, darum erst jetzt verteilen.
+    const { room } = current;
+    const uids = joined().filter(isHere).map(({ uid }) => uid);
+    if (room.game.phase === "playing" || uids.length < MIN_PLAYERS) return;
+    write(() => sync.startRound(code, { ...startRound(room, uids), logSize: room.log.length }));
   }
 
   function changeStake(direction) {
@@ -219,10 +275,18 @@ export function createOnline() {
 
   async function leave() {
     const { sync, code, room } = session;
+    const { game } = room;
     const isHost = room.hostUid === sync.uid;
-    if (isHost) {
-      const confirmed = await confirm({
-        title: "Raum schließen?", text: "Dann ist der Raum für alle zu.", confirmLabel: "Schließen",
+    const playsNow = game.phase === "playing" && sync.uid in game.hands;
+    if (isHost || playsNow) {
+      const confirmed = await confirm(isHost ? {
+        title: "Raum schließen?",
+        text: game.round ? "Dann ist der Raum für alle zu, Topf und Stände sind weg." : "Dann ist der Raum für alle zu.",
+        confirmLabel: "Schließen",
+      } : {
+        title: "Mitten in der Runde gehen?",
+        text: "Dein Einsatz bleibt im Topf. Mit dem Raumcode kommst du zu deinen Karten zurück.",
+        confirmLabel: "Verlassen",
       });
       if (!confirmed || session?.code !== code) return;
     }

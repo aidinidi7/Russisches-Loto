@@ -113,7 +113,69 @@
       </section>
     </div>
 
-    <footer class="lobby-foot"><p id="lobby-status" role="status"></p></footer>
+    <footer class="lobby-foot">
+      <p id="lobby-status" role="status"></p>
+      <p id="lobby-wait" class="soft" hidden></p>
+      <button id="btn-start" type="button" class="primary" hidden>Runde starten</button>
+    </footer>
+  </main>
+
+  <main id="screen-play" class="screen play" hidden>
+    <header class="band">
+      <button id="play-leave" type="button" class="plain"></button>
+      <div class="band-row">
+        <div><span id="play-round"></span> <strong id="play-pot" class="pot"></strong></div>
+        <div class="balance">Dein Stand <strong id="play-balance"></strong></div>
+      </div>
+    </header>
+
+    <div class="play-main">
+      <section id="play-result" class="result" hidden>
+        <div id="result-wins"></div>
+        <p id="result-pot"></p>
+        <p id="result-next"></p>
+        <button id="btn-again" type="button" class="primary"></button>
+        <button id="btn-lobby" type="button" class="secondary">Einstellungen und Spieler</button>
+      </section>
+
+      <p id="play-news" class="news"></p>
+      <ul id="play-goals" class="goals"></ul>
+
+      <section id="play-call" class="call" aria-label="Gerufene Zahl">
+        <div id="play-number" class="emblem" role="img"></div>
+        <div class="call-side">
+          <button id="btn-next" type="button" class="primary">Nächste Zahl</button>
+          <div id="stone-keys" class="keys" hidden>
+            <button type="button" data-digit="1">1</button>
+            <button type="button" data-digit="2">2</button>
+            <button type="button" data-digit="3">3</button>
+            <button type="button" data-digit="4">4</button>
+            <button type="button" data-digit="5">5</button>
+            <button type="button" data-digit="6">6</button>
+            <button type="button" data-digit="7">7</button>
+            <button type="button" data-digit="8">8</button>
+            <button type="button" data-digit="9">9</button>
+            <button type="button" data-digit="0">0</button>
+            <button id="btn-stone-clear" type="button">Löschen</button>
+            <button id="btn-stone" type="button" class="primary">Rufen</button>
+          </div>
+          <p id="call-text"></p>
+          <ul id="play-last" class="last" aria-label="Davor gerufen"></ul>
+        </div>
+      </section>
+      <p id="call-tip" class="soft tip-center" hidden></p>
+      <button id="btn-undo" type="button" class="plain" hidden></button>
+      <button id="btn-takeover" type="button" class="secondary" hidden></button>
+
+      <div id="play-cards" class="cards"></div>
+      <p id="play-watching" class="soft tip-center" hidden>Du schaust gerade zu. Ab der nächsten Runde bist du dabei.</p>
+      <p id="play-near" class="tip-center" hidden></p>
+      <details class="soft">
+        <summary id="play-all-title"></summary>
+        <p id="play-all"></p>
+      </details>
+    </div>
+    <p id="play-toast" class="toast" role="status" hidden></p>
   </main>
 
   <dialog id="player-dialog" aria-labelledby="player-title">

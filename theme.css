@@ -56,3 +56,20 @@
   height: 11px;
   background: radial-gradient(circle at 50% 0, var(--bg) 0 10px, transparent 10.6px) center top / 22px 11px repeat-x;
 }
+
+/* Karte: runder Rand mit Schatten, leere Felder mit Punkt, abgedeckt wird mit einem Pueppchen */
+.card { padding: 9px 9px 25px; border-radius: 20px; box-shadow: inset 0 0 0 3px var(--rim), 0 4px 0 var(--rim-shadow); }
+.card-id { bottom: 8px; left: 16px; }
+.grid button { border-radius: 10px; background: #fdeef4; }
+.grid div { background: radial-gradient(circle, #bfe3e2 0 3px, transparent 3.6px); }
+.grid .is-full { border-radius: 10px; background: #ffe48a; }
+.grid [aria-pressed="true"] { padding-top: 7px; color: #fff; font-size: clamp(16px, 5.2cqw, 28px); }
+.grid [aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -3%;
+  z-index: -1;
+  background: url("theme/mark.svg") center / contain no-repeat;
+  animation: cover 0.15s var(--ease);
+}
+@keyframes cover { from { transform: scale(1.25); opacity: 0; } }

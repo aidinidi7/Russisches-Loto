@@ -91,11 +91,17 @@ export function evaluate(game, drawn = [], marks = {}) {
   const covered = Object.fromEntries(uids.map((uid) => [uid, coveredNumbers(game, uid, drawn, marks)]));
   const withCurrent = (uid) => new Set([...covered[uid], ...drawn.slice(-1)]);
 
+  const reached = (uid, numbers, isDone) => game.hands[uid].some((id) => isDone(id, numbers));
+  const anyone = (isDone) => uids.some((uid) => reached(uid, covered[uid], isDone));
+
+  // Endet die Runde, zaehlen alle Reihen, denen nur noch der Tipp auf die aktuelle Zahl fehlt. Wer ruft
+  // oder schneller tippt, nimmt den anderen mit derselben Zahl also nichts weg.
+  const ends = game.mode !== "full" && [MIDDLE, BOTTOM].some((row) => anyone((id, numbers) => isRowFull(id, row, numbers)));
+
   /** Wer das Ziel erreicht hat. Wem dann nur noch der Tipp auf die aktuelle Zahl fehlt, der zaehlt mit. */
-  const finishers = (isDone) => {
-    const reached = (uid, numbers) => game.hands[uid].some((id) => isDone(id, numbers));
-    return uids.some((uid) => reached(uid, covered[uid])) ? uids.filter((uid) => reached(uid, withCurrent(uid))) : [];
-  };
+  const finishers = (isDone) => (
+    ends || anyone(isDone) ? uids.filter((uid) => reached(uid, withCurrent(uid), isDone)) : []
+  );
   const finish = (type, winners, amount) => {
     next.result = { type, winners, each: payOut(next, winners, amount) };
     events.push(next.result);

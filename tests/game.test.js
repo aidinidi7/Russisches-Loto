@@ -133,6 +133,23 @@ test("Mitte und unten mit derselben Zahl: erst die Hälfte, dann der Rest", () =
   equal(events, [{ type: "middle", winners: ["b"], each: 75 }, { type: "bottom", winners: ["a"], each: 75 }]);
   equal([game.pot, game.balances], [0, { a: 25, b: 25, c: -50 }]);
 });
+test("Mitte und unten mit derselben Zahl: zählt auch, wenn die Mitte noch nicht getippt ist", () => {
+  // Wer ruft, hat unten sofort voll. Das darf der anderen Person den halben Topf nicht wegnehmen.
+  const drawn = [...row("18", BOTTOM), ...row("15", MIDDLE)].filter((n) => n !== 42).concat(42);
+  const game = running({ a: ["18"], b: ["15"] }, { callerUid: "a" });
+  const { events, game: next } = evaluate(game, drawn, { b: row("15", MIDDLE).filter((n) => n !== 42) });
+  equal(events.map(({ type, winners }) => [type, winners]), [["middle", ["b"]], ["bottom", ["a"]]]);
+  equal([next.pot, sum(next)], [0, 0]);
+});
+test("Runde endet: oben mit derselben Zahl lässt vorher noch nachlegen", () => {
+  // 42 steht unten auf Karte 18, oben auf der gesuchten Karte
+  const id = Object.keys(CARDS).find((key) => key !== "18" && row(key, TOP).some((n) => row("18", BOTTOM).includes(n)));
+  const last = row(id, TOP).find((n) => row("18", BOTTOM).includes(n));
+  const drawn = [...new Set([...row("18", BOTTOM), ...row(id, TOP)])].filter((n) => n !== last).concat(last);
+  const game = running({ a: ["18"], b: [id] }, { callerUid: "a" });
+  const { events } = evaluate(game, drawn, { b: drawn.slice(0, -1) });
+  equal(events.map(({ type, winners }) => [type, winners]), [["top", ["b"]], ["bottom", ["a"]]]);
+});
 test("Ungerade Cents bleiben im Topf", () => {
   const drawn = [...row("9", MIDDLE), ...row("15", MIDDLE)].filter((n) => n !== 37).concat(37);
   const game = running({ a: ["9"], b: ["15"], c: ["18"] }, { pot: 7, balances: { a: -7, b: 0, c: 0 } });
