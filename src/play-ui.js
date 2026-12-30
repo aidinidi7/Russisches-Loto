@@ -3,19 +3,12 @@
 import { CARDS } from "./cards.js";
 import { HIGHEST_NUMBER } from "./game.js";
 import { formatAmount } from "./money.js";
-import { closeDialogs, setRules, setText, showScreen } from "./ui.js";
+import { closeDialogs, element, setRules, setText, showScreen } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
 const FLASH_MS = 2500;
 const NEWS_MS = 5000;
 const SHOWN_LAST = 4; // So viele Zahlen vor der aktuellen stehen daneben.
-
-function element(tag, className, ...children) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  node.append(...children);
-  return node;
-}
 
 /** Startet eine CSS-Animation neu, auch wenn sie gerade erst lief. */
 function animate(node, className) {

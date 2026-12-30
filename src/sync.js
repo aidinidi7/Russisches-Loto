@@ -223,9 +223,14 @@ export async function createSync({ temporary = false } = {}) {
       });
     },
 
-    /** Nach einer Runde zurueck zu den Einstellungen. Topf und Staende bleiben. */
+    /** Zurueck zu den Einstellungen, nach einer Runde oder nach dem Beenden. Topf und Staende bleiben. */
     openLobby(code) {
       return updateRoom(code, { "game/phase": "lobby" });
+    },
+
+    /** Abend beenden. Der Topf bleibt gespeichert, verteilt wird er erst in der Anzeige. So geht Weiterspielen. */
+    endEvening(code) {
+      return updateRoom(code, { "game/phase": "done" });
     },
 
     /** Nur wer ruft. position: die wievielte Zahl der Runde. */

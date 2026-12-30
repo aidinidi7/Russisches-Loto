@@ -2,6 +2,7 @@
 // Braucht Internet und veroeffentlichte Regeln. Raeumt Raum und Testnutzer am Ende wieder auf.
 import { CARDS } from "../src/cards.js";
 import { DEFAULT_SETTINGS, lobbyState, playerList } from "../src/room.js";
+import { closing } from "../src/cash.js";
 import { judge, startRound, takeOver, tapOrder } from "../src/round.js";
 import { createSync } from "../src/sync.js";
 import { equal, ok, rejects, report, test } from "./harness.js";
@@ -187,6 +188,20 @@ test("Zurück zur Lobby: Topf und Stände bleiben", async () => {
   await until(() => seen.ben.game.phase === "lobby", "Lobby bei allen");
   equal([seen.ben.game.pot, seen.ben.game.balances], [pot, balances]);
   stopRounds.splice(0).forEach((stop) => stop());
+});
+
+test("Abend beenden: nur der Host, alle sehen denselben Stand, Weiterspielen geht", async () => {
+  const { pot, balances } = seen.host.game;
+  await rejects(ben.endEvening(code), "denied");
+  await host.endEvening(code);
+  await until(() => phones().every(([name]) => seen[name].game.phase === "done"), "Abend ist bei allen vorbei");
+  const results = phones().map(([name]) => closing(seen[name].game, null));
+  equal(results[1], results[0]);
+  equal(results[2], results[0]);
+  equal(results[0].standings.reduce((total, { amount }) => total + amount, 0), 0);
+  await host.openLobby(code);
+  await until(() => seen.tom.game.phase === "lobby", "wieder in der Lobby");
+  equal([seen.tom.game.pot, seen.tom.game.balances], [pot, balances]);
 });
 
 test("nur der Host entfernt jemanden", async () => {

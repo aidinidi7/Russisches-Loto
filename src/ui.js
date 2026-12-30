@@ -1,7 +1,14 @@
 // Gemeinsames fuer die Screens: Screen wechseln, Dialoge, Plus-Minus-Regler.
 const $ = (id) => document.getElementById(id);
 
-/** Zeigt genau einen Screen: "home", "join", "lobby" oder "play". */
+export function element(tag, className, ...children) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.append(...children);
+  return node;
+}
+
+/** Zeigt genau einen Screen: "home", "join", "lobby", "play" oder "done". */
 export function showScreen(name) {
   const changed = $(`screen-${name}`).hidden;
   document.querySelectorAll(".screen").forEach((screen) => {

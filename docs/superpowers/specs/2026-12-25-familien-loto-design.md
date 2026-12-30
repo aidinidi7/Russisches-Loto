@@ -69,8 +69,9 @@ Der Nutzer hat "Firebase-Webseite wie unser Imposter" entschieden. Ansatz 1 inne
 - **Echte Steine:** Oben steht nur, wer zieht. Noch einmal tippen nimmt eine Zahl zurück. Die App kennt die gezogene Zahl nicht und kann nicht prüfen, ob ein Tipp stimmt. Darum fragt sie bei der letzten Zahl einer Reihe kurz nach ("Mitte voll?"), bevor Geld fließt. Wem dann nur noch dieselbe Zahl fehlt, der zählt mit.
 - **Regeln:** nur hinter dem "?" oben rechts, in Lobby und Runde. Antippen zeigt drei kurze Zeilen.
 - **Rundenende:** nur wer wie viel gewonnen hat und womit ("Mitte voll"). Der Host startet die nächste Runde.
-- **Kasse:** Stand aller, Verlauf, möglichst wenige Überweisungen, Knopf zum Kopieren für WhatsApp. Bei Spielgeld entfällt die Abrechnung.
-- **Abend beenden:** Der Host schließt ab, alle sehen die Abrechnung.
+- **Kasse:** ab der ersten Runde oben rechts neben dem "?", in Lobby und Runde. Zeigt alle Stände und den Topf, der Verlauf ist eingeklappt.
+- **Abend beenden:** Der Host beendet zwischen zwei Runden, auf dem Gewinn-Bildschirm oder in der Kasse. Alle sehen den eigenen Stand, wer wem was überweist (möglichst wenige Überweisungen, die eigenen zuerst) und alle Stände. "Teilen" schickt das als Text in die Familiengruppe. Bei Spielgeld gibt es nur die Stände.
+- Der Topf wird nur für die Anzeige verteilt. Darum kann der Host mit "Doch weiterspielen" zurück. Schließt der Host den Raum, bleibt die Abrechnung bei den anderen stehen, bis sie selbst gehen oder neu laden.
 
 **Kommen, gehen, Verbindung weg**
 
@@ -112,6 +113,7 @@ marks/{code}/r{round}/{uid}/n{zahl}: true
 | `src/money.js` | Prüfsumme, Abrechnung und Anzeige in Euro oder Spielgeld |
 | `src/room.js` | Namen, Teilnehmer, erlaubte Phasenwechsel (Vorlage: Imposter) |
 | `src/round.js`, `src/texts.js` | Runde starten und auswerten, Ansagen dazu |
+| `src/cash.js` | Stände, Verlauf und Abrechnung zum Anzeigen und Teilen |
 | `src/pack.js` | Übersetzt zwischen App und Firebase-Form |
 | `src/sync.js` | Einziges Modul, das Firebase kennt (Vorlage: Imposter) |
 | `src/online.js`, `src/play.js` | Verbinden Logik, Firebase und Oberfläche (Raum und laufende Runde) |
@@ -154,5 +156,5 @@ Nach jedem Schritt gibt es Feedback vom Nutzer.
 2. Firebase-Projekt einrichten, Regeln einspielen (fertig)
 3. Beitreten und Lobby (fertig)
 4. Runde: rufen, abdecken, Topf (fertig)
-5. Kasse, Einstellungen, Abend beenden
+5. Kasse, Abend beenden (fertig). Die Einstellungen des Hosts gab es schon in der Lobby, die Wahl des Designs kommt mit Schritt 6.
 6. Design einbauen, Probeabend, Repo öffentlich machen

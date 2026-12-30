@@ -1,4 +1,6 @@
 // Verbindet Firebase (sync.js), Raum-Logik (room.js) und Screens. Vorlage: imposter-game.
+import { closing, history, shareText, standings, transferText } from "./cash.js";
+import { createCashUi } from "./cash-ui.js";
 import { buildRoomUrl, isRoomCode } from "./invite.js";
 import { MAX_CARDS, MIN_PLAYERS } from "./game.js";
 import { formatAmount } from "./money.js";
@@ -6,7 +8,7 @@ import {
   lobbyState, maxCardsFor, maxDefaultCards, normalizeName, stepStake, validateName,
 } from "./room.js";
 import { startRound } from "./round.js";
-import { shareLink } from "./share.js";
+import { shareLink, shareSummary } from "./share.js";
 import { loadOnline, saveOnline } from "./storage.js";
 import { createSync } from "./sync.js";
 import { joinNames } from "./texts.js";
@@ -62,6 +64,14 @@ export function createOnline() {
     onStartRound: beginRound,
     onOpenLobby: () => write((sync, code) => sync.openLobby(code)),
   });
+
+  const cash = createCashUi({
+    onLeave: leave,
+    onEnd: endEvening,
+    onResume: () => write((sync, code) => sync.openLobby(code)),
+    onShare: shareClosing,
+  });
+  let lastClosing = null; // Text der Abrechnung, die gerade zu sehen ist.
 
   /** Firebase wird erst hier geladen, die Startseite ist also auch ohne Netz sofort da. */
   function connect() {
@@ -146,7 +156,12 @@ export function createOnline() {
   }
 
   function handleRoom(room) {
-    if (!room) {
+    if (!room && session.room?.game.phase === "done") {
+      // Die Abrechnung bleibt stehen, auch wenn der Host den Raum schon geschlossen hat.
+      session.stop();
+      session = null;
+      saveOnline({ ...loadOnline(), code: null });
+    } else if (!room) {
       exit("Der Host hat den Raum geschlossen.");
     } else if (!room.players?.[session.sync.uid]) {
       exit("Der Host hat dich entfernt.");
@@ -160,6 +175,19 @@ export function createOnline() {
   function render(entered = false) {
     const { sync, code, room } = session;
     const { settings, game } = room;
+    const isHost = room.hostUid === sync.uid;
+    if (game.phase === "done") {
+      play.stop();
+      renderClosing(room, sync.uid);
+      return;
+    }
+    cash.update({
+      standings: game.round ? standings(game.balances, game.names, sync.uid) : [],
+      pot: game.pot,
+      currency: settings.currency,
+      rounds: game.round ? history(room.log, game.names, settings.currency) : null,
+      canEnd: isHost && game.round > 0 && game.phase !== "playing",
+    });
     const state = lobbyState(room);
     if (game.phase === "playing" || game.phase === "over") {
       session.startProblem = problemText(state);
@@ -171,7 +199,7 @@ export function createOnline() {
       ...state,
       code,
       settings,
-      isHost: room.hostUid === sync.uid,
+      isHost,
       players: state.players.map((player) => ({
         ...player, isMe: player.uid === sync.uid, maxCards: maxCardsFor(room, player.uid),
       })),
@@ -183,6 +211,39 @@ export function createOnline() {
       currencyFixed: game.round > 0,
       status: statusText(state),
     }, { entered });
+  }
+
+  function renderClosing({ hostUid, game, settings: { currency } }, me) {
+    const { standings: people, transfers } = closing(game, me);
+    const date = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    lastClosing = shareText({ title: document.title, date, game, currency });
+    cash.showDone({
+      standings: people,
+      mine: people.find(({ isMe }) => isMe)?.amount ?? null,
+      // Spielgeld wird nicht ueberwiesen.
+      transfers: currency === "euro" ? transfers.map((transfer) => ({
+        text: transferText(transfer, game.names, me),
+        amount: transfer.amount,
+        isMine: transfer.from === me || transfer.to === me,
+      })) : [],
+      currency,
+      isHost: hostUid === me,
+    });
+  }
+
+  async function shareClosing() {
+    cash.showShareInfo(await shareSummary(lastClosing));
+  }
+
+  async function endEvening() {
+    const { code, room: { game: { pot }, settings: { currency } } } = session;
+    const confirmed = await confirm({
+      title: "Abend beenden?",
+      text: pot ? `Die ${formatAmount(pot, currency)} im Topf werden gleich verteilt.` : null,
+      confirmLabel: "Beenden",
+    });
+    // Waehrend der Rueckfrage kann eine neue Runde begonnen haben, zum Beispiel in einem zweiten Tab.
+    if (confirmed && session?.code === code && session.room.game.phase !== "playing") write((sync) => sync.endEvening(code));
   }
 
   /** Warum gerade keine Runde losgehen kann, oder null. */
@@ -269,6 +330,10 @@ export function createOnline() {
   }
 
   async function leave() {
+    if (!session) {
+      openHome(); // Die Abrechnung war noch zu sehen, der Raum ist schon zu.
+      return;
+    }
     const { sync, code, room } = session;
     const { game } = room;
     const isHost = room.hostUid === sync.uid;
@@ -276,7 +341,7 @@ export function createOnline() {
     if (isHost || playsNow) {
       const confirmed = await confirm(isHost ? {
         title: "Raum schließen?",
-        text: game.round ? "Dann ist der Raum für alle zu, Topf und Stände sind weg." : "Dann ist der Raum für alle zu.",
+        text: game.phase === "done" ? null : game.round ? "Dann ist der Raum für alle zu, Topf und Stände sind weg." : "Dann ist der Raum für alle zu.",
         confirmLabel: "Schließen",
       } : {
         title: "Mitten in der Runde gehen?",

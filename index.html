@@ -51,7 +51,10 @@
     <header class="band">
       <div class="band-top">
         <button id="btn-leave" type="button" class="plain"></button>
-        <button type="button" class="help" aria-label="Regeln">?</button>
+        <div class="band-tools">
+          <button type="button" class="cash plain" hidden>Kasse</button>
+          <button type="button" class="help" aria-label="Regeln">?</button>
+        </div>
       </div>
       <div class="band-row">
         <div>Raumcode <strong id="lobby-code" class="room-code"></strong></div>
@@ -126,7 +129,10 @@
     <header class="band">
       <div class="band-top">
         <button id="play-leave" type="button" class="plain"></button>
-        <button type="button" class="help" aria-label="Regeln">?</button>
+        <div class="band-tools">
+          <button type="button" class="cash plain" hidden>Kasse</button>
+          <button type="button" class="help" aria-label="Regeln">?</button>
+        </div>
       </div>
       <div class="band-row">
         <div><span id="play-round"></span> <strong id="play-pot" class="pot"></strong></div>
@@ -139,7 +145,10 @@
         <div id="result-wins"></div>
         <p id="result-problem"></p>
         <button id="btn-again" type="button" class="primary"></button>
-        <button id="btn-lobby" type="button" class="plain">Einstellungen</button>
+        <div class="result-links">
+          <button id="btn-lobby" type="button" class="plain">Einstellungen</button>
+          <button id="result-end" type="button" class="plain" hidden>Abend beenden</button>
+        </div>
       </section>
 
       <section id="play-call" class="call" aria-label="Gerufene Zahl">
@@ -163,6 +172,42 @@
     </div>
     <p id="play-toast" class="toast" role="status" hidden></p>
   </main>
+
+  <main id="screen-done" class="screen done" hidden>
+    <header class="band">
+      <div class="band-top"><button id="done-leave" type="button" class="plain"></button></div>
+      <h1 class="title">Das war’s!</h1>
+      <div id="done-mine">Dein Stand <strong id="done-balance" class="pot"></strong></div>
+    </header>
+    <div class="done-main">
+      <section id="done-pay">
+        <h2>Überweisen</h2>
+        <ul id="done-transfers" class="sheet-of-paper ledger"></ul>
+      </section>
+      <section>
+        <h2>Alle Stände</h2>
+        <ul id="done-list" class="sheet-of-paper ledger"></ul>
+      </section>
+      <button id="done-share" type="button" class="primary">Teilen</button>
+      <p id="done-info" class="tip-center" role="status" hidden></p>
+      <button id="done-resume" type="button" class="plain" hidden>Doch weiterspielen</button>
+    </div>
+  </main>
+
+  <dialog id="cash-dialog" aria-labelledby="cash-title">
+    <form method="dialog">
+      <h2 id="cash-title">Kasse</h2>
+      <ul id="cash-list" class="ledger"></ul>
+      <details id="cash-history">
+        <summary>Verlauf</summary>
+        <ul id="cash-rounds" class="ledger"></ul>
+      </details>
+      <div class="dialog-actions">
+        <button class="primary">Fertig</button>
+        <button id="btn-end" type="button" class="secondary" hidden>Abend beenden</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="rules-dialog" class="bubble" aria-label="Regeln">
     <dl data-mode="rows">

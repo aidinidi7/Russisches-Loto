@@ -108,6 +108,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   color: var(--on-bg);
 }
 .band-top { display: flex; align-items: center; justify-content: space-between; }
+.band-tools { display: flex; align-items: center; gap: 14px; }
 /* Der Kreis ist kleiner als die Tippflaeche. */
 .help { display: grid; place-items: center; width: 48px; margin-right: -7px; padding: 0; font: 700 20px/1 var(--font-number); }
 .help::before { content: ""; position: absolute; width: 34px; aspect-ratio: 1; border: 2px solid; border-radius: 50%; }
@@ -243,7 +244,27 @@ button:disabled { opacity: 0.45; cursor: default; }
 .result { display: grid; gap: 14px; padding: 22px 18px; border-radius: var(--radius); background: var(--paper); color: var(--ink); text-align: center; box-shadow: inset 0 0 0 3px var(--go); animation: pop 0.26s var(--ease); }
 .result h2 { color: var(--go); font: 400 32px/1.15 var(--font-head); overflow-wrap: anywhere; }
 .result h2:not(:first-child) { margin-top: 12px; }
-.result .plain { justify-self: center; }
+.result-links { display: flex; justify-content: center; gap: 34px; }
+
+/* ---------- Kasse und Abrechnung ---------- */
+.ledger li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; }
+.ledger li + li { border-top: 1px solid var(--rule); }
+.ledger span { overflow-wrap: anywhere; }
+.ledger strong { flex: none; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.ledger .is-me { font-weight: 700; }
+.ledger .is-me strong { font-weight: 700; }
+.ledger .is-pot { color: var(--dim); }
+.ledger .ledger-head { min-height: 0; padding-top: 16px; border: 0; font-weight: 700; }
+.ledger .ledger-head + li { border: 0; }
+#cash-list { margin-top: 12px; font-size: 19px; }
+#cash-history { margin-top: 6px; }
+#cash-history summary { padding: 0; }
+.done { padding: 0; }
+.done-main { flex: 1; display: grid; align-content: start; gap: 26px; padding: 34px 14px 28px; }
+.done h2 { padding: 0 6px 8px; font: 400 27px/1.1 var(--font-head); }
+.done .ledger li { min-height: 54px; font-size: 19px; }
+#done-mine { margin-top: 10px; }
+#done-resume { justify-self: center; }
 
 details summary { display: flex; align-items: center; min-height: 44px; padding: 0 6px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 details p { padding: 0 6px; color: var(--on); font-weight: 600; line-height: 1.7; word-spacing: 0.3em; }
