@@ -32,7 +32,7 @@ export function createLobbyUi({
   });
   playerDialog.addEventListener("close", () => { openUid = null; });
 
-  function createPlayer({ uid, name, online, isHost, isMe, isCaller, cards: count }, index, canEdit) {
+  function createPlayer({ uid, name, online, isHost, isCaller, cards: count }, index, canEdit) {
     const doll = document.createElement("span");
     doll.className = "emblem";
     doll.dataset.tone = index % TONES;
@@ -43,7 +43,7 @@ export function createLobbyUi({
     const strong = document.createElement("b");
     strong.textContent = name;
     const small = document.createElement("small");
-    small.textContent = [isMe && "du", isHost && "Host", isCaller && "ruft die Zahlen", !online && "offline"]
+    small.textContent = [isHost && "Host", isCaller && "ruft die Zahlen", !online && "offline"]
       .filter(Boolean).join(", ");
     label.append(strong, small);
 

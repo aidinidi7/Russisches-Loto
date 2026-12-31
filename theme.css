@@ -69,7 +69,8 @@
 
 /* Karte: runder Rand mit Schatten, leere Felder mit Punkt, abgedeckt wird mit einem Pueppchen */
 [data-theme="matrjoschka"] .card { background-image: url("theme/mark.svg"); padding: 9px 9px 25px; border-radius: 20px; box-shadow: inset 0 0 0 3px var(--rim), 0 4px 0 var(--rim-shadow); }
-[data-theme="matrjoschka"] .card-id { bottom: 8px; left: 16px; }
+/* Nummer der Karte: ein Reiter, der aus dem Rand herauswaechst */
+[data-theme="matrjoschka"] .card-id { bottom: 0; padding-bottom: 2px; border-radius: 9px 9px 0 0; background: var(--rim); color: #fff; }
 [data-theme="matrjoschka"] .grid button { border-radius: 10px; background: #fdeef4; }
 [data-theme="matrjoschka"] .grid div { background: radial-gradient(circle, #bfe3e2 0 3px, transparent 3.6px); }
 [data-theme="matrjoschka"] .grid .is-full { border-radius: 10px; background: #ffe48a; }
@@ -158,7 +159,7 @@
   background-image: url("theme/flower.svg");
   box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px var(--rim);
 }
-[data-theme="gschel"] .card-id { bottom: -14px; left: 50%; padding: 0 7px; background: #fff; line-height: 14px; transform: translateX(-50%); }
+[data-theme="gschel"] .card-id { bottom: -17px; border: 1.5px solid var(--rim); border-radius: 5px; background: #fff; color: var(--rim); }
 [data-theme="gschel"] .grid { gap: 1px; border: 1.5px solid var(--rim); background: #c4d6f5; }
 [data-theme="gschel"] .grid button { border-radius: 0; background: #fff; }
 [data-theme="gschel"] .grid div { background: #fff url("theme/sprig.svg") center / 22px no-repeat; }

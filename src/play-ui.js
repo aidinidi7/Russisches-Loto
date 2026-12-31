@@ -52,7 +52,10 @@ export function createPlayUi({
         rows.push({ nodes, numbers: row.filter((number) => number !== 0) });
         grid.append(...nodes);
       }
-      return element("div", "card", grid, element("span", "card-id", `Karte ${cardId}`));
+      const card = element("div", "card", grid, element("span", "card-id", String(cardId)));
+      card.setAttribute("role", "group");
+      card.setAttribute("aria-label", `Karte ${cardId}`);
+      return card;
     }));
   }
 

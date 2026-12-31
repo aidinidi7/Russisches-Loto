@@ -17,7 +17,20 @@ body {
   font-synthesis: none;
   overscroll-behavior-y: none;
 }
-body[data-screen="home"] { background: var(--bg); color: var(--on-bg); }
+/* Das iPhone faerbt die Leiste mit der Uhr wie den Hintergrund von body. Darum hat body die Farbe
+   vom Kopf der Seite, und das Helle darunter liegt auf .screen und auf der unteren Haelfte. */
+body:is([data-screen="home"], [data-screen="lobby"], [data-screen="play"], [data-screen="done"]) { background: var(--bg); }
+body[data-screen="home"] { color: var(--on-bg); }
+body:is([data-screen="lobby"], [data-screen="play"], [data-screen="done"])::before {
+  content: "";
+  position: fixed;
+  inset: 50% 0 0;
+  z-index: -1;
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--screen);
+}
+.lobby, .play, .done { background: var(--screen); }
 
 [hidden] { display: none !important; }
 h1, h2, p, ul, dl, dd, fieldset { margin: 0; padding: 0; border: 0; }
@@ -117,8 +130,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 .band-top { display: flex; align-items: center; justify-content: space-between; }
 .band-tools { display: flex; align-items: center; gap: 14px; }
 /* Der Kreis ist kleiner als die Tippflaeche. */
-.help { display: grid; place-items: center; width: 48px; margin-right: -7px; padding: 0; font: 700 20px/1 var(--font-number); }
-.help::before { content: ""; position: absolute; width: 34px; aspect-ratio: 1; border: 2px solid; border-radius: 50%; }
+.help { position: relative; display: grid; place-items: center; width: 48px; margin-right: -7px; padding: 0; font: 700 20px/1 var(--font-number); }
+.help::before { content: ""; position: absolute; inset: 0; width: 34px; height: 34px; margin: auto; border: 2px solid; border-radius: 50%; }
 .band-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .band-row .primary { min-height: 52px; font-size: 18px; }
 .room-code { display: block; font: 700 46px/1 var(--font-number); letter-spacing: 0.06em; }
@@ -247,7 +260,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .grid :focus-visible { outline-offset: -3px; z-index: 1; }
 .grid .is-wrong { animation: shake 0.3s; }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-.card-id { position: absolute; color: var(--dim); font-size: 13px; line-height: 1; }
+.card-id { position: absolute; left: 50%; min-width: 34px; padding: 0 8px; font: 700 12px/17px var(--font-number); text-align: center; transform: translateX(-50%); }
 
 .result { display: grid; gap: 14px; padding: 22px 18px; border-radius: var(--radius); background: var(--paper); color: var(--ink); text-align: center; box-shadow: inset 0 0 0 3px var(--go); animation: pop 0.26s var(--ease); }
 .result h2 { color: var(--go); font: 400 calc(32px * var(--head-scale))/1.15 var(--font-head); overflow-wrap: anywhere; }
@@ -348,6 +361,13 @@ dialog p { margin-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+/* Als App auf dem iPhone verschwimmt der oberste Streifen unter der Uhr, dort steht darum nichts. */
+@media (display-mode: standalone) {
+  .band { padding-top: max(24px, env(safe-area-inset-top)); }
+  .bubble { inset-block-start: calc(max(24px, env(safe-area-inset-top)) + 54px); }
+  .play-main { padding-top: 14px; }
+  .call { padding-top: max(18px, env(safe-area-inset-top)); }
 }
 /* Sehr schmale Handys */
 @media (max-width: 350px) {
