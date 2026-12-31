@@ -1,4 +1,4 @@
-# Familien-Loto: Bauplan
+# Russisches Loto: Bauplan
 
 Stand: 25.12.2026. Status: freigegeben, alle Fragen entschieden.
 

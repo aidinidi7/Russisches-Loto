@@ -120,9 +120,6 @@
 /* Yeseva One hat von Haus aus Ziffern, die unterschiedlich hoch stehen. */
 [data-theme="gschel"] :is(h1, h2, button, li, input, .emblem, .room-code) { font-variant-numeric: lining-nums !important; }
 
-/* Yeseva One laeuft breiter als Lobster. So bleibt der Titel auch auf 320 Pixeln in einer Zeile. */
-[data-theme="gschel"] .home-hero { --head-scale: 0.72; }
-
 /* Teller statt Puppe, die Zahl steht in der Mitte */
 [data-theme="gschel"] .emblem {
   display: inline-grid;

@@ -1,4 +1,4 @@
-# Familien-Loto
+# Russisches Loto
 
 Russisches Loto für 2 oder mehr Leute, jeder spielt am eigenen Handy mit. Karten verteilen, Zahlen rufen, Topf und Abrechnung macht die App.
 

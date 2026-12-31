@@ -44,13 +44,13 @@ test("Überweisung aus eigener Sicht", () => {
 
 const GAME = { pot: 0, balances: { a: -175, b: -200, c: 375 }, names: NAMES };
 test("Teilen: Überweisungen und Stände mit Namen, ohne Du", () => {
-  equal(plain(shareText({ title: "Familien-Loto", date: "30.12.2026", game: GAME, currency: "euro" })), [
-    "Familien-Loto, 30.12.2026", "", "Viktor an Oma: 2,00 €", "Lena an Oma: 1,75 €", "",
+  equal(plain(shareText({ title: "Russisches Loto", date: "30.12.2026", game: GAME, currency: "euro" })), [
+    "Russisches Loto, 30.12.2026", "", "Viktor an Oma: 2,00 €", "Lena an Oma: 1,75 €", "",
     "Oma: +3,75 €", "Lena: -1,75 €", "Viktor: -2,00 €",
   ].join("\n"));
 });
 test("Teilen: bei Spielgeld nur die Stände", () => {
-  equal(plain(shareText({ title: "Familien-Loto", date: "30.12.2026", game: GAME, currency: "play" })), [
-    "Familien-Loto, 30.12.2026", "", "Oma: +375 Taler", "Lena: -175 Taler", "Viktor: -200 Taler",
+  equal(plain(shareText({ title: "Russisches Loto", date: "30.12.2026", game: GAME, currency: "play" })), [
+    "Russisches Loto, 30.12.2026", "", "Oma: +375 Taler", "Lena: -175 Taler", "Viktor: -200 Taler",
   ].join("\n"));
 });
