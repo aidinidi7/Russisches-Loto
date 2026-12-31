@@ -2,7 +2,7 @@ import { CARDS } from "../src/cards.js";
 import { packEntry, packGame, unpackDrawn, unpackMarks, unpackRoom } from "../src/pack.js";
 import { createRng } from "../src/rng.js";
 import { DEFAULT_SETTINGS, lobbyState } from "../src/room.js";
-import { canUncover, finishedBy, judge, nearMiss, startRound, takeOver, tapOrder } from "../src/round.js";
+import { canUncover, finishedBy, judge, misheard, nearMiss, startRound, takeOver, tapOrder } from "../src/round.js";
 import { topText, winList, winText } from "../src/texts.js";
 import { equal, ok, test } from "./harness.js";
 
@@ -187,4 +187,24 @@ test("Texte: Gewinn", () => {
   equal(win({ type: "bottom", uids: ["b"] }, "a"), "Viktor gewinnt 2,25 €");
   equal(win({ type: "bottom", uids: ["a", "b"] }, "b"), "Du und Lena gewinnt je 2,25 €");
   equal(win({ type: "bottom", uids: ["a", "b"] }, "c"), "Lena und Viktor gewinnen je 2,25 €");
+});
+
+test("Nur hören: vorher falsch getippte Zahlen fallen auf, sobald eine Reihe voll wird", () => {
+  const [first, second, ...rest] = row(1, 1);
+  const last = rest.pop();
+  const covered = new Set([first, second, ...rest]);
+  equal(misheard(playing(), "b", covered, last, [first, second, ...rest, last]), []);
+  equal(misheard(playing(), "b", covered, last, [first, ...rest, last]), [second]);
+  equal(misheard(playing(), "b", covered, last, [second, ...rest]), [first, last].sort((a, b) => a - b));
+});
+test("Nur hören: wird nichts voll, verrät die App nichts", () => {
+  const [first, second, ...rest] = row(1, 1);
+  equal(misheard(playing(), "b", new Set(rest), first, []), []);
+  equal(misheard(playing({ mode: "full" }), "b", new Set([second, ...rest]), first, []), []);
+});
+test("Nur hören: bei ganzer Karte wird die ganze Karte nachgesehen", () => {
+  const [first, ...rest] = CARDS[1].flat().filter((n) => n !== 0);
+  const game = playing({ mode: "full" });
+  equal(misheard(game, "b", new Set(rest), first, [first, ...rest]), []);
+  equal(misheard(game, "b", new Set(rest), first, [first, ...rest.slice(1)]), [rest[0]]);
 });

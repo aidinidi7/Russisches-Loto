@@ -14,6 +14,7 @@
           "stake": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000" },
           "fullStake": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000" },
           "draw": { ".validate": "newData.isString() && newData.val().matches(/^(app|stones)$/)" },
+          "numbers": { ".validate": "newData.isString() && newData.val().matches(/^(show|listen)$/)" },
           "currency": { ".validate": "newData.isString() && newData.val().matches(/^(euro|play)$/) && (newData.val() === data.val() || newData.parent().parent().child('game/round').val() === 0)" },
           "cards": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 6" },
           "nextCaller": { ".validate": "newData.isString() && newData.val().length <= 128" },

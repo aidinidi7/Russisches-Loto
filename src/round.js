@@ -94,6 +94,17 @@ export function finishedBy(game, uid, covered, number) {
   return almostDone(game, uid, covered).find((goal) => goal.number === number)?.row ?? null;
 }
 
+/**
+ * Nur hoeren: Macht der Tipp auf number etwas voll, wird nachgesehen wie am Tisch. Liefert die Zahlen
+ * darin, die noch gar nicht gerufen wurden. Leer, wenn alles stimmt oder nichts voll wird.
+ */
+export function misheard(game, uid, covered, number, drawn) {
+  const numbers = almostDone(game, uid, covered)
+    .filter((goal) => goal.number === number)
+    .flatMap(({ cardId, row }) => (row === "full" ? CARDS[cardId].flat() : CARDS[cardId][row]));
+  return [...new Set(numbers)].filter((n) => n !== 0 && !drawn.includes(n)).sort((a, b) => a - b);
+}
+
 /** Ein Kreuz laesst sich zuruecknehmen, solange es zu keiner oberen Reihe gehoert, die schon gezaehlt hat. */
 export function canUncover(game, uid, number) {
   return !game.hands[uid].some((cardId) => game.tops.includes(cardId) && CARDS[cardId][0].includes(number));

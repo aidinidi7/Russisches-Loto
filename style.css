@@ -226,11 +226,11 @@ button:disabled { opacity: 0.45; cursor: default; }
   padding: max(6px, env(safe-area-inset-top)) 16px 6px;
   background: var(--screen);
 }
-/* Echte Steine: Es gibt keine Zahl anzuzeigen, nur wer zieht. */
-.call.is-stones { position: static; justify-content: center; padding-block: 0; font-size: 19px; }
-.call.is-stones .call-side { flex: none; }
+/* Echte Steine oder "Nur hören": Es gibt keine Zahl anzuzeigen, nur wer dran ist. */
+.call.is-quiet { position: static; justify-content: center; padding-block: 0; font-size: 19px; }
+.call.is-quiet .call-side { flex: none; }
 .call .emblem { --size: 92px; font-size: 32px; }
-.call .emblem.is-new { animation: pop 0.26s var(--ease); }
+.call .is-new { animation: pop 0.26s var(--ease); }
 @keyframes pop { from { transform: scale(0.9) translateY(-6px); opacity: 0; } }
 .call-side { flex: 1; display: grid; gap: 10px; }
 .last { display: flex; gap: 6px; }

@@ -66,6 +66,7 @@ Der Nutzer hat "Firebase-Webseite wie unser Imposter" entschieden. Ansatz 1 inne
 - **Lobby:** Spielerliste. Der Host sieht Einsatz, Modus, Ziehart, Karten pro Person, Euro oder Spielgeld. 2 bis 10 Personen, höchstens 6 Karten pro Person und nie mehr, als es Karten gibt.
 - **Runde:** Topf, eigener Stand, letzte Zahl groß, eigene Karten untereinander. Einmal tippen deckt die Zahl auf allen eigenen Karten ab. Wer eine nicht gerufene Zahl antippt, bekommt einen Hinweis.
 - **Rufen:** Knopf "Nächste Zahl", darunter die eigenen Karten.
+- **Nur hören** (Wunsch des Nutzers vom 31.12.2026, Schalter "Gerufene Zahlen" in der Lobby, Standard ist "Anzeigen"): Nur wer ruft, sieht die Zahlen. Bei allen anderen steht "Lena ruft. 7 von 90", ohne Zahl, ohne die letzten Zahlen und ohne Liste. Tippen deckt immer ab, noch einmal tippen nimmt zurück, die App sagt nichts dazu. Erst wenn eine Reihe voll wird, die zählt, sieht die App nach wie am Tisch: Wurde eine Zahl darin noch nicht gerufen, nennt sie die Zahl und nimmt sie weg. Geld gibt es nur für gerufene Zahlen. Nach der Runde sind alle Zahlen zu sehen.
 - **Echte Steine:** Oben steht nur, wer zieht. Noch einmal tippen nimmt eine Zahl zurück. Die App kennt die gezogene Zahl nicht und kann nicht prüfen, ob ein Tipp stimmt. Darum fragt sie bei der letzten Zahl einer Reihe kurz nach ("Mitte voll?"), bevor Geld fließt. Wem dann nur noch dieselbe Zahl fehlt, der zählt mit.
 - **Regeln:** nur hinter dem "?" oben rechts, in Lobby und Runde. Antippen zeigt drei kurze Zeilen.
 - **Rundenende:** nur wer wie viel gewonnen hat und womit ("Mitte voll"). Der Host startet die nächste Runde.
@@ -88,7 +89,7 @@ Wie Imposter: JavaScript-Module ohne Framework und ohne Build-Schritt, GitHub Pa
 ```
 rooms/{code}
   hostUid, updatedAt, version
-  settings: { mode, stake, fullStake, draw, currency, cards, nextCaller? }
+  settings: { mode, stake, fullStake, draw, numbers?, currency, cards, nextCaller? }
   players/{uid}: { name, joinedAt, online }
   cards/{uid}: Kartenzahl, falls anders als settings.cards
   game: { phase, round, mode, stake, callerUid, autoCover, pot, balances, names, hands, tops, settledAt, result }
@@ -101,6 +102,7 @@ marks/{code}/r{round}/{uid}/n{zahl}: true
 - `names` hält die Namen für die Kasse fest, auch wenn jemand den Raum verlässt.
 - Runden und Zahlen haben einen Buchstaben davor, weil Firebase Objekte mit reinen Zahlen als Schlüssel in Listen verwandelt.
 - Nur der Host schreibt `rooms` (jeder nur seinen eigenen Spielereintrag), nur wer ruft schreibt `drawn`, jeder nur seine eigenen `marks`. Die Regeln lassen nur gerufene Zahlen als Markierung zu.
+- `numbers` ist `show` oder `listen` und fehlt, solange niemand umstellt. Zu früh getippte Zahlen bleiben bei `listen` auf dem eigenen Handy und werden abgeschickt, sobald sie gerufen sind.
 - Beträge sind ganze Zahlen (Cent oder Taler). Summe aller Stände plus Topf ist immer null. Diese Prüfung läuft bei jeder Auswertung mit.
 - Ein Raum gilt 24 Stunden nach der letzten Aktivität als frei.
 - Restrisiko wie bei Imposter: Wer sich technisch auskennt, könnte schummeln, und vierstellige Codes sind erratbar.

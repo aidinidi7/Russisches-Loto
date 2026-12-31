@@ -69,15 +69,15 @@ export function createPlayUi({
   }
 
   function renderCall({
-    playing, isCaller, stones, drawn, callerName, canCall, canTakeOver,
+    playing, isCaller, stones, listens, drawn, callerName, canCall, canTakeOver,
   }) {
-    const last = drawn.at(-1);
+    const last = listens ? null : drawn.at(-1);
     $("play-call").hidden = !playing;
-    $("play-call").classList.toggle("is-stones", stones);
-    $("play-number").hidden = stones;
+    $("play-call").classList.toggle("is-quiet", stones || listens);
+    $("play-number").hidden = stones || listens;
     $("play-number").textContent = last ?? "";
     $("play-number").setAttribute("aria-label", last ? `Gerufen: ${last}` : "Noch keine Zahl");
-    if (shown.count < drawn.length) animate($("play-number"), "is-new");
+    if (shown.count < drawn.length) animate($(listens ? "call-text" : "play-number"), "is-new");
 
     $("btn-next").hidden = !isCaller || stones;
     $("btn-next").disabled = !canCall || drawn.length === HIGHEST_NUMBER;
@@ -86,9 +86,9 @@ export function createPlayUi({
       ? [element("b", null, isCaller ? "Du ziehst" : `${callerName} zieht`)]
       : [element("b", null, `${callerName} ruft.`), ` ${drawn.length} von ${HIGHEST_NUMBER}`]);
     $("play-last").replaceChildren(
-      ...drawn.slice(-1 - SHOWN_LAST, -1).reverse().map((number) => element("li", null, String(number))),
+      ...(listens ? [] : drawn).slice(-1 - SHOWN_LAST, -1).reverse().map((number) => element("li", null, String(number))),
     );
-    $("play-last").hidden = drawn.length < 2;
+    $("play-last").hidden = listens || drawn.length < 2;
 
     setText($("call-tip"), playing && drawn.length === HIGHEST_NUMBER
       ? "Alles gerufen. Schaut noch mal auf eure Karten." : null);
@@ -137,9 +137,9 @@ export function createPlayUi({
       renderResult(state);
       renderCards(state);
       setText($("play-near"), near && `Karte ${near.cardId}: nur noch die ${near.number}`);
-      $("play-all-box").hidden = state.stones;
+      $("play-all-box").hidden = state.stones || state.listens;
       $("play-all-title").textContent = `Alle gerufenen Zahlen (${drawn.length})`;
-      $("play-all").textContent = [...drawn].sort((a, b) => a - b).join(" ");
+      $("play-all").textContent = state.listens ? "" : [...drawn].sort((a, b) => a - b).join(" ");
 
       notice = state.notice;
       if (playing && shown.newsCount < newsCount) flash(news, NEWS_MS);
@@ -152,10 +152,10 @@ export function createPlayUi({
       showScreen("play");
     },
 
-    /** number: Dieses Feld wackelt kurz, weil die Zahl noch nicht dran war. */
-    flash(text, number) {
+    /** numbers: Diese Felder wackeln kurz, weil die Zahlen noch nicht dran waren. */
+    flash(text, numbers = []) {
       flash(text);
-      cells.filter((cell) => cell.number === number).forEach(({ button }) => animate(button, "is-wrong"));
+      cells.filter((cell) => numbers.includes(cell.number)).forEach(({ button }) => animate(button, "is-wrong"));
     },
   };
 }

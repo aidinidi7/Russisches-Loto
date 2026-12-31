@@ -1,23 +1,25 @@
 // Die laufende Runde: Zahlen und Kreuze beobachten, rufen, abdecken. Auf dem Handy des Hosts
 // wird hier auch ausgewertet. Was angezeigt wird, baut play-ui.js.
 import { coveredNumbers, drawNumber } from "./game.js";
-import { canUncover, finishedBy, judge, nearMiss, takeOver, tapOrder } from "./round.js";
+import { canUncover, finishedBy, judge, misheard, nearMiss, takeOver, tapOrder } from "./round.js";
 import { createPlayUi } from "./play-ui.js";
-import { topText, winList } from "./texts.js";
+import { loadGuesses, saveGuesses } from "./storage.js";
+import { joinNames, topText, winList } from "./texts.js";
 import { confirm } from "./ui.js";
 import { keepAwake } from "./wakelock.js";
 
 /** Nach jeder Zahl ist der Knopf kurz gesperrt, damit ein Doppeltipp nicht zwei Zahlen ruft. */
 const CALL_PAUSE_MS = 1000;
-/** Echte Steine: Noch einmal tippen nimmt zurueck. Ein Doppeltipp soll das nicht. */
+/** Echte Steine und "Nur hören": Noch einmal tippen nimmt zurueck. Ein Doppeltipp soll das nicht. */
 const DOUBLE_TAP_MS = 700;
 
 const GOALS = { 0: "Oben voll?", 1: "Mitte voll?", 2: "Unten voll?", full: "Ganze Karte voll?" };
 
 /** write(send) schickt eine Aenderung ab und kuemmert sich um Fehler. */
 export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
-  // Die Runde, die gerade zu sehen ist: { key, session, drawn, marks, taps, lastTap, loaded, released, paused, stop }
+  // Die Runde, die gerade zu sehen ist: { key, session, drawn, marks, taps, guesses, lastTap, loaded, released, paused, stop }
   // taps: bei echten Steinen die getippten Zahlen aller Personen, nur auf dem Handy des Hosts vollstaendig.
+  // guesses: "Nur hören", hier getippte Zahlen, die noch nicht gerufen wurden. Firebase nimmt sie nicht an.
   let live = null;
 
   const ui = createPlayUi({
@@ -33,13 +35,15 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
     stop();
     const { sync, code, room } = session;
     const current = {
-      key, session, drawn: [], marks: {}, taps: [], lastTap: null, loaded: false, released: false, paused: false, stop: null,
+      key, session, drawn: [], marks: {}, taps: [], guesses: loadGuesses(key),
+      lastTap: null, loaded: false, released: false, paused: false, stop: null,
     };
     live = current;
     current.stop = sync.watchRound(code, room.game.round, { all: room.hostUid === sync.uid }, (data) => {
       if (live !== current) return;
       Object.assign(current, data, { taps: tapOrder(current.taps, current.marks, data.marks), loaded: true });
       release();
+      sendGuesses();
       settle();
       render();
     });
@@ -52,6 +56,34 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
   }
 
   const withStones = () => live.session.room.settings.draw === "stones";
+
+  /** Nur hoeren: Wer nicht ruft, sieht die Zahlen nicht und erfaehrt auch beim Tippen nichts darueber. */
+  function listens() {
+    const { sync, room: { settings, game } } = live.session;
+    return settings.draw === "app" && settings.numbers === "listen"
+      && game.phase === "playing" && game.callerUid !== sync.uid;
+  }
+
+  /** Was auf den eigenen Karten abgedeckt ist. */
+  function ownCovered() {
+    const { session: { sync, room: { game } }, drawn, marks, guesses } = live;
+    const covered = coveredNumbers(game, sync.uid, drawn, marks, withStones());
+    return listens() ? new Set([...covered, ...guesses]) : covered;
+  }
+
+  function setGuesses(numbers) {
+    live.guesses = numbers;
+    saveGuesses(live.key, numbers);
+  }
+
+  /** Zu frueh getippt, oder die Zahl kam hier spaeter an als sie zu hoeren war: Ab jetzt zaehlt sie. */
+  function sendGuesses() {
+    if (!listens()) return;
+    const called = live.guesses.filter((number) => live.drawn.includes(number));
+    if (!called.length) return;
+    setGuesses(live.guesses.filter((number) => !called.includes(number)));
+    called.forEach((number) => cover(number));
+  }
 
   /** Echte Steine: Das Handy, das dran ist, gibt am Anfang alle Zahlen zum Abdecken frei. */
   function release() {
@@ -105,14 +137,16 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
   }
 
   function tap(number) {
-    const { drawn, marks, loaded, session: { sync, room: { game } } } = live;
+    const { drawn, loaded, session: { room: { game } } } = live;
     if (!loaded || game.phase !== "playing") return;
-    const covered = coveredNumbers(game, sync.uid, drawn, marks, withStones());
+    const covered = ownCovered();
     if (withStones()) {
       tapStone(number, covered);
+    } else if (listens()) {
+      tapHeard(number, covered);
     } else if (!covered.has(number)) {
       if (drawn.includes(number)) cover(number);
-      else ui.flash(`Die ${number} wurde noch nicht gerufen.`, number);
+      else flashNotCalled([number]);
     }
   }
 
@@ -121,14 +155,39 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
     write((sync, code) => sync.coverNumber(code, round, number, covered));
   }
 
+  function flashNotCalled(numbers) {
+    ui.flash(`Die ${joinNames(numbers.map(String))} ${numbers.length > 1 ? "wurden" : "wurde"} noch nicht gerufen.`, numbers);
+  }
+
+  function isDoubleTap(number) {
+    const { lastTap } = live;
+    live.lastTap = { number, at: Date.now() };
+    return lastTap?.number === number && Date.now() - lastTap.at < DOUBLE_TAP_MS;
+  }
+
+  /** Nur hoeren: Jeder Tipp deckt ab. Ob alles gerufen wurde, wird erst geprueft, wenn etwas voll ist. */
+  function tapHeard(number, covered) {
+    const { drawn, guesses, session: { sync, room: { game } } } = live;
+    if (isDoubleTap(number)) return;
+    if (guesses.includes(number)) {
+      setGuesses(guesses.filter((guess) => guess !== number));
+    } else if (covered.has(number)) {
+      if (canUncover(game, sync.uid, number)) cover(number, false);
+    } else {
+      const wrong = misheard(game, sync.uid, covered, number, drawn);
+      if (wrong.length) setGuesses(guesses.filter((guess) => !wrong.includes(guess)));
+      if (drawn.includes(number)) cover(number);
+      else if (!wrong.length) setGuesses([...guesses, number]);
+      if (wrong.length) flashNotCalled(wrong);
+    }
+    render();
+  }
+
   /** Echte Steine: Ob die Zahl gezogen wurde, weiss nur der Tisch. Bevor ein Tipp Geld bewegt, wird gefragt. */
   async function tapStone(number, covered) {
     const current = live;
-    const { drawn, lastTap, session: { sync, room: { game } } } = current;
-    if (!drawn.length) return;
-    const isDouble = lastTap?.number === number && Date.now() - lastTap.at < DOUBLE_TAP_MS;
-    current.lastTap = { number, at: Date.now() };
-    if (isDouble) return;
+    const { drawn, session: { sync, room: { game } } } = current;
+    if (!drawn.length || isDoubleTap(number)) return;
     if (covered.has(number)) {
       if (canUncover(game, sync.uid, number)) cover(number, false);
       return;
@@ -148,7 +207,7 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
   }
 
   function render() {
-    const { key, drawn, marks, session: { sync, room, problem, startProblem } } = live;
+    const { key, drawn, session: { sync, room, problem, startProblem } } = live;
     const { game, settings, players, log } = room;
     const { uid } = sync;
     const isHost = room.hostUid === uid;
@@ -156,7 +215,7 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
     const playing = game.phase === "playing";
     const hand = game.hands[uid] ?? [];
     const stones = withStones();
-    const covered = coveredNumbers(game, uid, drawn, marks, stones);
+    const covered = ownCovered();
     const context = {
       me: uid,
       currency: settings.currency,
@@ -186,6 +245,7 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
       drawn: stones ? [] : drawn,
       callerName: game.names[game.callerUid],
       stones,
+      listens: listens(),
       canCall: playing && isCaller && canCall(),
       canTakeOver: isHost && callerAway && !blocked,
       news: tops.length ? topText(tops.at(-1), context) : null,

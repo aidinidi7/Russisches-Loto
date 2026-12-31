@@ -130,7 +130,9 @@ test("Rufen und Abdecken: nur wer dran ist, nur gerufene Zahlen", async () => {
 });
 
 test("Ganze Karte: Runde bis zum Gewinn, Geld geht auf", async () => {
-  const wanted = CARDS[seen.host.game.hands[ben.uid][0]].flat().filter((n) => n !== 0);
+  // Die 5 ist seit dem letzten Test gerufen, ein zweites Mal lassen die Regeln nicht zu.
+  const wanted = CARDS[seen.host.game.hands[ben.uid][0]].flat()
+    .filter((n) => n !== 0 && !rounds.host.drawn.includes(n));
   await playToEnd(tom, wanted);
   await until(() => seen.tom.game.phase === "over", "Runde ist vorbei");
   const { result, pot, balances } = seen.tom.game;

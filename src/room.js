@@ -6,7 +6,10 @@ import { MAX_CARDS, MIN_PLAYERS, nextCaller } from "./game.js";
 export const ROOM_VERSION = 1;
 export const MAX_NAME_LENGTH = 16;
 
-/** Betraege in Cent oder Talern. fullStake gilt im Modus "Ganze Karte". */
+/**
+ * Betraege in Cent oder Talern. fullStake gilt im Modus "Ganze Karte".
+ * Dazu kommt numbers: "listen", wenn nur sieht, wer ruft, und alle anderen hinhoeren. Fehlt es, sehen alle die Zahlen.
+ */
 export const DEFAULT_SETTINGS = {
   mode: "rows", stake: 50, fullStake: 100, draw: "app", currency: "euro", cards: 2,
 };

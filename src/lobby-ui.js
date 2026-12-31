@@ -90,6 +90,8 @@ export function createLobbyUi({
 
   function renderSettings({ settings: values, stakeSteps, cardSteps, stake: amount, currencyFixed }) {
     for (const key of ["mode", "draw", "currency"]) settings.elements[key].value = values[key];
+    settings.elements.numbers.value = values.numbers ?? "show";
+    settings.querySelector("[data-key=numbers]").hidden = values.draw !== "app"; // Echte Steine zeigt die App nie.
     settings.querySelector("[data-key=currency]").disabled = currencyFixed;
     stake.set({ text: formatAmount(amount, values.currency), ...stakeSteps });
     cards.set({ text: String(values.cards), ...cardSteps });
@@ -100,6 +102,7 @@ export function createLobbyUi({
       ["Gewonnen wird mit", values.mode === "full" ? "Ganze Karte" : "Reihen"],
       ["Einsatz je Karte", formatAmount(amount, values.currency)],
       ["Zahlen ziehen", values.draw === "app" ? "Die App" : "Echte Steine"],
+      ...(values.draw === "app" && values.numbers === "listen" ? [["Gerufene Zahlen", "Nur hören"]] : []),
     ];
     $("lobby-summary").replaceChildren(...rows.map(([term, value]) => {
       const row = document.createElement("div");
