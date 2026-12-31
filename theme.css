@@ -158,6 +158,7 @@
   border-radius: 3px;
   background-image: url("theme/flower.svg");
   box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px var(--rim);
+  --halo: -18.5px; /* Der Schein beginnt aussen am Rahmen. */
 }
 [data-theme="gschel"] .card-id { bottom: -17px; border: 1.5px solid var(--rim); border-radius: 5px; background: #fff; color: var(--rim); }
 [data-theme="gschel"] .grid { gap: 1px; border: 1.5px solid var(--rim); background: #c4d6f5; }

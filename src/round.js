@@ -63,8 +63,11 @@ export function tapOrder(order, before, after) {
   return [...order.filter((n) => all.has(n) && !fresh.has(n)), ...fresh];
 }
 
-/** Alles, wozu genau eine Zahl fehlt, das Wertvollste zuerst. row ist "full", wenn die ganze Karte gemeint ist. */
-function almostDone(game, uid, covered) {
+/**
+ * Alles, wozu genau eine Zahl fehlt, das Wertvollste zuerst. row ist "full", wenn die ganze Karte gemeint ist.
+ * Rechnet nur mit den eigenen Kreuzen, verraet also nicht, dass eine Zahl uebersehen wurde.
+ */
+export function almostDone(game, uid, covered) {
   const found = [];
   for (const cardId of game.hands[uid] ?? []) {
     const missing = CARDS[cardId].map((_, row) => missingInRow(cardId, row, covered));
@@ -79,14 +82,6 @@ function almostDone(game, uid, covered) {
     }
   }
   return found.sort((a, b) => b.row - a.row);
-}
-
-/**
- * Welche eine Zahl fehlt am ehesten zum Gewinn? Rechnet nur mit den eigenen Kreuzen, verraet
- * also nicht, dass eine Zahl uebersehen wurde.
- */
-export function nearMiss(game, uid, covered) {
-  return almostDone(game, uid, covered)[0] ?? null;
 }
 
 /** Was macht der Tipp auf diese Zahl voll? 0 bis 2 fuer die Reihe, "full" fuer die ganze Karte, sonst null. */

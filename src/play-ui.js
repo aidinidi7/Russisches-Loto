@@ -21,7 +21,7 @@ export function createPlayUi({
   onLeave, onStartRound, onOpenLobby, onNext, onTakeOver, onTap,
 }) {
   let shown = {}; // Was zuletzt zu sehen war: { key, playing, count, newsCount }
-  let cells = []; // Alle Felder mit Zahl: { button, number }
+  let cells = []; // Alle Felder mit Zahl: { button, number, cardId, row }
   let rows = []; // Alle Reihen: { nodes, numbers }
   let notice = null;
   let flashTimer = null;
@@ -41,22 +41,45 @@ export function createPlayUi({
     rows = [];
     $("play-cards").replaceChildren(...hand.map((cardId) => {
       const grid = element("div", "grid");
-      for (const row of CARDS[cardId]) {
+      CARDS[cardId].forEach((row, rowIndex) => {
         const nodes = row.map((number) => {
           if (!number) return element("div");
           const button = element("button", null, String(number));
           button.type = "button";
-          cells.push({ button, number });
+          cells.push({ button, number, cardId, row: rowIndex });
           return button;
         });
+        nodes.forEach((node, column) => node.style.setProperty("--column", column));
         rows.push({ nodes, numbers: row.filter((number) => number !== 0) });
         grid.append(...nodes);
-      }
+      });
       const card = element("div", "card", grid, element("span", "card-id", String(cardId)));
+      card.dataset.id = cardId;
       card.setAttribute("role", "group");
       card.setAttribute("aria-label", `Karte ${cardId}`);
       return card;
     }));
+  }
+
+  /**
+   * Fehlt nur noch eine Zahl, pocht ihr Feld. data-goal sagt, wie viel daran haengt: 0 oben, 1 Mitte,
+   * 2 unten oder ganze Karte. Bei 2 pochen die Karte und die gerufene Zahl mit.
+   */
+  function renderGoals(goals) {
+    const level = (list) => (list.length ? Math.max(...list.map(({ row }) => (row === "full" ? 2 : row))) : null);
+    const mark = (node, list) => {
+      if (list.length) node.dataset.goal = level(list);
+      else delete node.dataset.goal;
+    };
+    for (const { button, number, cardId, row } of cells) {
+      mark(button, goals.filter((goal) => (
+        goal.cardId === cardId && goal.number === number && (goal.row === row || goal.row === "full")
+      )));
+    }
+    for (const card of $("play-cards").children) {
+      mark(card, goals.filter(({ cardId }) => cardId === Number(card.dataset.id)));
+    }
+    mark($("play-call"), goals);
   }
 
   function renderCards({ hand, covered }) {
@@ -122,7 +145,7 @@ export function createPlayUi({
 
   return {
     show(state) {
-      const { key, playing, round, pot, balance, currency, hand, near, news, newsCount, drawn, isHost } = state;
+      const { key, playing, round, pot, balance, currency, hand, goals, news, newsCount, drawn, isHost } = state;
       if (shown.key !== key) {
         shown = { key, playing, count: drawn.length, newsCount };
         buildCards(hand);
@@ -136,7 +159,7 @@ export function createPlayUi({
       renderCall(state);
       renderResult(state);
       renderCards(state);
-      setText($("play-near"), near && `Karte ${near.cardId}: nur noch die ${near.number}`);
+      renderGoals(goals);
       $("play-all-box").hidden = state.stones || state.listens;
       $("play-all-title").textContent = `Alle gerufenen Zahlen (${drawn.length})`;
       $("play-all").textContent = state.listens ? "" : [...drawn].sort((a, b) => a - b).join(" ");

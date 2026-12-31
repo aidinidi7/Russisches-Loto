@@ -2,7 +2,7 @@ import { CARDS } from "../src/cards.js";
 import { packEntry, packGame, unpackDrawn, unpackMarks, unpackRoom } from "../src/pack.js";
 import { createRng } from "../src/rng.js";
 import { DEFAULT_SETTINGS, lobbyState } from "../src/room.js";
-import { canUncover, finishedBy, judge, misheard, nearMiss, startRound, takeOver, tapOrder } from "../src/round.js";
+import { almostDone, canUncover, finishedBy, judge, misheard, startRound, takeOver, tapOrder } from "../src/round.js";
 import { topText, winList, winText } from "../src/texts.js";
 import { equal, ok, test } from "./harness.js";
 
@@ -92,15 +92,15 @@ test("Rufen übernehmen: eine Wahl des Hosts bleibt", () => {
 
 test("Fast voll: nur nach eigenen Kreuzen, Mitte und unten zuerst", () => {
   const [last, ...rest] = row(1, 1);
-  equal(nearMiss(playing(), "b", new Set(rest)), { cardId: 1, row: 1, number: last });
+  equal(almostDone(playing(), "b", new Set(rest)), [{ cardId: 1, row: 1, number: last }]);
   const [top, ...others] = row(1, 0);
-  equal(nearMiss(playing(), "b", new Set(others)), { cardId: 1, row: 0, number: top });
-  equal(nearMiss(playing(), "b", new Set([...others, ...rest])).row, 1);
-  equal(nearMiss(playing(), "b", new Set()), null);
-  equal(nearMiss(playing(), "fremd", new Set()), null);
+  equal(almostDone(playing(), "b", new Set(others)), [{ cardId: 1, row: 0, number: top }]);
+  equal(almostDone(playing(), "b", new Set([...others, ...rest])).map((goal) => goal.row), [1, 0]);
+  equal(almostDone(playing(), "b", new Set()), []);
+  equal(almostDone(playing(), "fremd", new Set()), []);
 });
 test("Fast voll: obere Reihe, die schon gezählt hat, wird nicht noch einmal gemeldet", () => {
-  equal(nearMiss(playing({ tops: [1] }), "b", new Set(row(1, 0).slice(1))), null);
+  equal(almostDone(playing({ tops: [1] }), "b", new Set(row(1, 0).slice(1))), []);
 });
 test("Echte Steine: zuletzt getippte Zahl steht hinten", () => {
   equal(tapOrder([], {}, { a: [3, 8] }), [3, 8]);
@@ -129,8 +129,8 @@ test("Echte Steine: zurücknehmen geht, außer die obere Reihe hat schon gezähl
 });
 test("Fast voll: bei ganzer Karte zählt nur die ganze Karte", () => {
   const all = [0, 1, 2].flatMap((index) => row(1, index));
-  equal(nearMiss(playing({ mode: "full" }), "b", new Set(row(1, 1).slice(1))), null);
-  equal(nearMiss(playing({ mode: "full" }), "b", new Set(all.slice(1))), { cardId: 1, row: "full", number: all[0] });
+  equal(almostDone(playing({ mode: "full" }), "b", new Set(row(1, 1).slice(1))), []);
+  equal(almostDone(playing({ mode: "full" }), "b", new Set(all.slice(1))), [{ cardId: 1, row: "full", number: all[0] }]);
 });
 
 test("Firebase-Form hin und zurück", () => {

@@ -1,7 +1,7 @@
 // Die laufende Runde: Zahlen und Kreuze beobachten, rufen, abdecken. Auf dem Handy des Hosts
 // wird hier auch ausgewertet. Was angezeigt wird, baut play-ui.js.
 import { coveredNumbers, drawNumber } from "./game.js";
-import { canUncover, finishedBy, judge, misheard, nearMiss, takeOver, tapOrder } from "./round.js";
+import { almostDone, canUncover, finishedBy, judge, misheard, takeOver, tapOrder } from "./round.js";
 import { createPlayUi } from "./play-ui.js";
 import { loadGuesses, saveGuesses } from "./storage.js";
 import { joinNames, topText, winList } from "./texts.js";
@@ -250,7 +250,7 @@ export function createPlay({ write, onLeave, onStartRound, onOpenLobby }) {
       canTakeOver: isHost && callerAway && !blocked,
       news: tops.length ? topText(tops.at(-1), context) : null,
       newsCount: tops.length,
-      near: playing ? nearMiss(game, uid, covered) : null,
+      goals: playing ? almostDone(game, uid, covered) : [],
       wins: winList(entries, context),
       startProblem,
       notice: problem ?? blocked
